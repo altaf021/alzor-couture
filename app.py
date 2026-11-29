@@ -789,12 +789,13 @@ DRESSES = [
         "price": 7559,
             "original_price": 9499,
         "images": [
-            "GR-1.jpeg",
             "GR-2.jpeg",
-            "GR-3.jpeg",
             "GR-4.jpeg",
-            "GR-5.jpeg",
+            "GR-3.jpeg"
             "GR-6.jpeg"
+            "GR-1.jpeg"            
+            "GR-5.jpeg"
+            
         ],
         "description":
             "A graceful expression of modern elegance, Alzor Lime Élan features a soft lime-toned dress with delicate layered flutter sleeves, a flattering V-neckline and a beautifully defined waist. Finished with delicate floral detailing and an elegant asymmetrical hemline, this design brings effortless charm to special occasions and daytime celebrations.",
