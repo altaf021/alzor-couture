@@ -2191,14 +2191,33 @@ def toggle_product_active(slug):
             return new_active
 
 
+
 def get_all_products(include_inactive=False):
-    """Return all products: custom products first, then non-overridden catalog pieces."""
+    """Return products with selected homepage priority ordering."""
+
+    # Products to display first, in this exact order
+    priority_order = [
+        "verdant-muse-dress",
+        "denim-elan-fringe-short-set",
+        "denim-elan-co-ord-set",
+        "scarlet-petal-dress",
+        "classic-dottie",
+        "lunar-elan-dress",
+        "maroon-elan-co-ord-set",
+    ]
+
+    priority_index = {
+        slug: index for index, slug in enumerate(priority_order)
+    }
+
     all_custom = get_custom_products(include_inactive=True)
     custom_map = {p["slug"]: p for p in all_custom}
 
     base = []
+
     for p in (PRODUCTS + DRESSES):
         slug = p.get("slug")
+
         if slug and slug not in custom_map:
             bp = dict(p)
             bp["is_active"] = True
@@ -2206,10 +2225,23 @@ def get_all_products(include_inactive=False):
             base.append(bp)
 
     if include_inactive:
-        return all_custom + base
+        products = all_custom + base
     else:
-        active_custom = [p for p in all_custom if p.get("is_active")]
-        return active_custom + base
+        active_custom = [
+            p for p in all_custom if p.get("is_active")
+        ]
+        products = active_custom + base
+
+    # Move priority products to the top while preserving
+    # the existing order of all remaining products.
+    products.sort(
+        key=lambda p: priority_index.get(
+            p.get("slug"), len(priority_order)
+        )
+    )
+
+    return products
+
 
 
 # =========================================================
