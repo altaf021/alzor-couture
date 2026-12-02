@@ -2330,11 +2330,41 @@ def inject_global_values():
 # HOME
 # =========================================================
 
+
+# =========================================================
+# HOME
+# =========================================================
+
 @app.route("/")
 def home():
+    products = get_all_products()
+
+    # Products to display first on the homepage
+    priority_order = [
+        "verdant-muse-dress",
+        "denim-elan-fringe-short-set",
+        "denim-elan-co-ord-set",
+        "scarlet-petal-dress",
+        "classic-dottie",
+        "lunar-elan-dress",
+        "maroon-elan-co-ord-set",
+    ]
+
+    priority_index = {
+        slug: index
+        for index, slug in enumerate(priority_order)
+    }
+
+    products.sort(
+        key=lambda p: priority_index.get(
+            p.get("slug"),
+            len(priority_order)
+        )
+    )
+
     return render_template(
         "index.html",
-        products=get_all_products(),
+        products=products,
         instagram_posts=INSTAGRAM_POSTS
     )
 
