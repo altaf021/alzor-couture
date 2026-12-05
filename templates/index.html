@@ -751,6 +751,7 @@
 </head>
 
 <body>
+
 <div id="alzor-page-content">
 
 <div class="alzor-intro" id="alzorIntro">
@@ -1614,20 +1615,68 @@
     
 </div>
 
-<!-- ALZOR COUTURE CHRISTMAS BACKGROUND SNOW -->
+<!-- ALZOR COUTURE CHRISTMAS NIGHT BACKGROUND -->
 <canvas id="alzor-snow" aria-hidden="true"></canvas>
 
-<style>
-    /*
-       The website content stays in the foreground.
-       The snow canvas sits behind the entire website.
-    */
-    #alzor-page-content {
-        position: relative;
-        z-index: 1;
-        min-height: 100vh;
-    }
+<!-- Original vector-style Santa sleigh and reindeer; no emoji characters -->
+<div id="alzor-santa-flight" aria-hidden="true">
+    <svg viewBox="0 0 560 150" role="presentation">
+        <g fill="none" stroke="#dce8f7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Reindeer 1 -->
+            <g transform="translate(10 30)">
+                <path d="M20 52 L42 47 L58 52 L72 47 L84 51 L93 47" />
+                <path d="M42 48 L36 72 L32 86 M58 51 L61 73 L69 86 M75 49 L83 71 L88 83" />
+                <path d="M83 48 L96 38 L106 39 L111 47 L103 53 L92 52" />
+                <path d="M99 38 L95 25 L88 18 M103 38 L110 24 L119 18" />
+                <path d="M99 38 L103 29 M110 24 L117 28" />
+                <path d="M21 52 L11 42 L7 32" />
+                <circle cx="106" cy="43" r="1.8" fill="#dce8f7" stroke="none"/>
+            </g>
+            <!-- Reindeer 2 -->
+            <g transform="translate(118 12) scale(.92)">
+                <path d="M20 52 L42 47 L58 52 L72 47 L84 51 L93 47" />
+                <path d="M42 48 L36 72 L32 86 M58 51 L61 73 L69 86 M75 49 L83 71 L88 83" />
+                <path d="M83 48 L96 38 L106 39 L111 47 L103 53 L92 52" />
+                <path d="M99 38 L95 25 L88 18 M103 38 L110 24 L119 18" />
+                <path d="M99 38 L103 29 M110 24 L117 28" />
+                <path d="M21 52 L11 42 L7 32" />
+                <circle cx="106" cy="43" r="1.8" fill="#dce8f7" stroke="none"/>
+            </g>
+            <!-- Reindeer 3 -->
+            <g transform="translate(222 28) scale(.82)">
+                <path d="M20 52 L42 47 L58 52 L72 47 L84 51 L93 47" />
+                <path d="M42 48 L36 72 L32 86 M58 51 L61 73 L69 86 M75 49 L83 71 L88 83" />
+                <path d="M83 48 L96 38 L106 39 L111 47 L103 53 L92 52" />
+                <path d="M99 38 L95 25 L88 18 M103 38 L110 24 L119 18" />
+                <path d="M99 38 L103 29 M110 24 L117 28" />
+                <path d="M21 52 L11 42 L7 32" />
+                <circle cx="106" cy="43" r="1.8" fill="#dce8f7" stroke="none"/>
+            </g>
+        </g>
+        <!-- Harness -->
+        <path d="M112 80 C155 72 206 78 258 86" fill="none" stroke="#ad8a51" stroke-width="2"/>
+        <path d="M214 80 C235 79 253 83 276 90" fill="none" stroke="#ad8a51" stroke-width="2"/>
+        <!-- Sleigh -->
+        <g transform="translate(300 38)">
+            <path d="M8 57 L113 57 L101 79 L34 79 C15 79 4 72 2 64 C1 60 4 57 8 57Z"
+                  fill="#8e2630" stroke="#e8d6b6" stroke-width="3"/>
+            <path d="M13 57 L102 57 L93 43 L28 43Z"
+                  fill="#a83b43" stroke="#e8d6b6" stroke-width="2"/>
+            <path d="M10 82 C34 99 91 99 119 82" fill="none" stroke="#e8d6b6" stroke-width="4"/>
+            <path d="M36 42 L36 25 L78 25 L91 43" fill="#dce8f7" stroke="#e8d6b6" stroke-width="2"/>
+            <!-- Santa -->
+            <circle cx="63" cy="17" r="12" fill="#e8c6a7" stroke="none"/>
+            <path d="M49 14 L54 1 L76 6 L79 17Z" fill="#a83b43" stroke="#e8d6b6" stroke-width="2"/>
+            <circle cx="77" cy="6" r="4" fill="#f7f3eb" stroke="none"/>
+            <path d="M52 26 Q63 42 77 26 L82 45 L47 45Z" fill="#a83b43" stroke="#e8d6b6" stroke-width="2"/>
+            <path d="M54 28 Q64 39 76 28" fill="none" stroke="#f7f3eb" stroke-width="5"/>
+            <path d="M60 44 L60 54 M72 44 L72 54" stroke="#1a2230" stroke-width="5"/>
+        </g>
+    </svg>
+</div>
 
+<style>
+    /* Snow is above the page's blue background but below all site content. */
     #alzor-snow {
         position: fixed;
         inset: 0;
@@ -1637,55 +1686,50 @@
         z-index: 0;
     }
 
-    /* Santa and his reindeer make an occasional fly-by near the top. */
-    #alzor-santa-flight {
-        position: fixed;
-        top: 86px;
-        left: 0;
-        z-index: 3;
-        pointer-events: none;
-        white-space: nowrap;
-        font-size: 34px;
-        line-height: 1;
-        opacity: 0;
-        filter: drop-shadow(0 2px 5px rgba(25, 54, 95, .16));
-        animation: alzorSantaFlight 30s linear 4s infinite;
-        will-change: transform, opacity;
+    #alzor-page-content {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
     }
 
-    @keyframes alzorSantaFlight {
-        0% {
-            transform: translate3d(-110vw, 0, 0) rotate(-8deg);
-            opacity: 0;
-        }
-        8% {
-            opacity: 1;
-        }
-        88% {
-            opacity: 1;
-        }
-        100% {
-            transform: translate3d(110vw, -42px, 0) rotate(7deg);
-            opacity: 0;
-        }
+    #alzor-santa-flight {
+        position: fixed;
+        top: 92px;
+        left: 0;
+        width: min(460px, 78vw);
+        pointer-events: none;
+        z-index: 2;
+        opacity: 0;
+        filter: drop-shadow(0 5px 8px rgba(0,0,0,.28));
+        animation: alzorSantaNightFlight 32s linear 5s infinite;
+        transform-origin: center;
+    }
+
+    #alzor-santa-flight svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    @keyframes alzorSantaNightFlight {
+        0%   { transform: translate3d(-110vw, 10px, 0) rotate(-5deg); opacity: 0; }
+        7%   { opacity: .96; }
+        88%  { opacity: .96; }
+        100% { transform: translate3d(110vw, -45px, 0) rotate(5deg); opacity: 0; }
     }
 
     @media (max-width: 700px) {
         #alzor-santa-flight {
-            top: 78px;
-            font-size: 25px;
+            top: 75px;
+            width: 300px;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        #alzor-santa-flight {
-            animation: none;
-            display: none;
-        }
+        #alzor-santa-flight { display: none; animation: none; }
     }
 </style>
-
-<div id="alzor-santa-flight" aria-hidden="true">🎅🛷🦌🦌🦌</div>
 
 <script>
 (() => {
@@ -1693,81 +1737,66 @@
     if (!canvas) return;
 
     const ctx = canvas.getContext("2d");
-    if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return;
-    }
+    if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let width = 0;
-    let height = 0;
-    let flakes = [];
+    let width = 0, height = 0, flakes = [];
+    const count = window.innerWidth < 768 ? 42 : 92;
 
-    const isMobile = window.innerWidth < 768;
-    const flakeCount = isMobile ? 32 : 68;
-
-    function resizeCanvas() {
+    function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
         width = window.innerWidth;
         height = window.innerHeight;
-
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function createFlake(startAtRandomHeight = true) {
+    function makeFlake(randomY = true) {
         return {
             x: Math.random() * width,
-            y: startAtRandomHeight ? Math.random() * height : -8,
-            radius: Math.random() * 1.8 + 0.7,
-            speed: Math.random() * 0.65 + 0.3,
-            drift: Math.random() * 0.42 - 0.21,
-            baseOpacity: Math.random() * 0.42 + 0.28
+            y: randomY ? Math.random() * height : -8,
+            r: Math.random() * 2.1 + .7,
+            speed: Math.random() * .75 + .35,
+            drift: Math.random() * .42 - .21,
+            opacity: Math.random() * .42 + .38
         };
     }
 
-    function initialiseSnow() {
-        resizeCanvas();
-        flakes = Array.from(
-            { length: flakeCount },
-            () => createFlake(true)
-        );
+    function initialise() {
+        resize();
+        flakes = Array.from({ length: count }, () => makeFlake(true));
     }
 
-    function animateSnow() {
+    function animate() {
         ctx.clearRect(0, 0, width, height);
 
         for (const flake of flakes) {
-            /*
-               Icy blue flakes gradually fade as they fall,
-               so they remain a subtle background detail.
-            */
-            const progress = Math.min(1, Math.max(0, flake.y / height));
-            const fade = Math.max(0.08, 1 - progress * 0.88);
-            const alpha = flake.baseOpacity * fade;
+            const progress = Math.max(0, Math.min(1, flake.y / height));
+            const fade = Math.max(.06, 1 - progress * .88);
+            const alpha = flake.opacity * fade;
 
             ctx.beginPath();
-            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(105, 165, 255, ${alpha})`;
+            ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+            ctx.shadowColor = "rgba(220,235,255,.55)";
+            ctx.shadowBlur = 4;
             ctx.fill();
+            ctx.shadowBlur = 0;
 
             flake.y += flake.speed;
             flake.x += flake.drift;
 
-            if (flake.y > height + 8) {
-                Object.assign(flake, createFlake(false));
-            }
-
+            if (flake.y > height + 8) Object.assign(flake, makeFlake(false));
             if (flake.x > width + 8) flake.x = -8;
             if (flake.x < -8) flake.x = width + 8;
         }
 
-        requestAnimationFrame(animateSnow);
+        requestAnimationFrame(animate);
     }
 
-    initialiseSnow();
-    window.addEventListener("resize", initialiseSnow, { passive: true });
-    animateSnow();
+    initialise();
+    window.addEventListener("resize", initialise, { passive: true });
+    animate();
 })();
 </script>
 
