@@ -63,29 +63,7 @@
             background:#f8f6f1;
         }
         
-/* =====================================================
-   ALZOR CHRISTMAS — MIDNIGHT BLUE HERO FADE
-===================================================== */
 
-.hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-
-    background: linear-gradient(
-        180deg,
-        rgba(16, 29, 53, 0.32) 0%,
-        rgba(16, 29, 53, 0.20) 15%,
-        rgba(16, 29, 53, 0.09) 35%,
-        rgba(16, 29, 53, 0.025) 55%,
-        rgba(16, 29, 53, 0) 75%
-    );
-}
-
-
-        .hero-image{
             transform:translate3d(calc(var(--hero-mx, 0) * 10px), calc(var(--hero-my, 0) * 8px), 0) scale(1.04);
             transform-origin:center center;
             animation:alzorHeroImageDrift 13s ease-in-out infinite alternate;
