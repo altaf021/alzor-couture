@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -751,6 +751,7 @@
 </head>
 
 <body>
+<div id="alzor-page-content">
 
 <div class="alzor-intro" id="alzorIntro">
 
@@ -1611,94 +1612,164 @@
 })();
 </script>
     
-<!-- ALZOR COUTURE CHRISTMAS SNOW -->
-<canvas id="alzor-snow"></canvas>
+</div>
+
+<!-- ALZOR COUTURE CHRISTMAS BACKGROUND SNOW -->
+<canvas id="alzor-snow" aria-hidden="true"></canvas>
 
 <style>
-#alzor-snow {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 9999;
-}
+    /*
+       The website content stays in the foreground.
+       The snow canvas sits behind the entire website.
+    */
+    #alzor-page-content {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+    }
+
+    #alzor-snow {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Santa and his reindeer make an occasional fly-by near the top. */
+    #alzor-santa-flight {
+        position: fixed;
+        top: 86px;
+        left: 0;
+        z-index: 3;
+        pointer-events: none;
+        white-space: nowrap;
+        font-size: 34px;
+        line-height: 1;
+        opacity: 0;
+        filter: drop-shadow(0 2px 5px rgba(25, 54, 95, .16));
+        animation: alzorSantaFlight 30s linear 4s infinite;
+        will-change: transform, opacity;
+    }
+
+    @keyframes alzorSantaFlight {
+        0% {
+            transform: translate3d(-110vw, 0, 0) rotate(-8deg);
+            opacity: 0;
+        }
+        8% {
+            opacity: 1;
+        }
+        88% {
+            opacity: 1;
+        }
+        100% {
+            transform: translate3d(110vw, -42px, 0) rotate(7deg);
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: 700px) {
+        #alzor-santa-flight {
+            top: 78px;
+            font-size: 25px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #alzor-santa-flight {
+            animation: none;
+            display: none;
+        }
+    }
 </style>
+
+<div id="alzor-santa-flight" aria-hidden="true">🎅🛷🦌🦌🦌</div>
 
 <script>
 (() => {
     const canvas = document.getElementById("alzor-snow");
-    const ctx = canvas.getContext("2d");
+    if (!canvas) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
     }
 
-    let width, height, flakes = [];
-    const isMobile = window.innerWidth < 768;
-    const count = isMobile ? 35 : 75;
+    let width = 0;
+    let height = 0;
+    let flakes = [];
 
-    function resize() {
+    const isMobile = window.innerWidth < 768;
+    const flakeCount = isMobile ? 32 : 68;
+
+    function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
         width = window.innerWidth;
         height = window.innerHeight;
 
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function createFlake() {
+    function createFlake(startAtRandomHeight = true) {
         return {
             x: Math.random() * width,
-            y: Math.random() * height,
-            radius: Math.random() * 2.2 + 0.7,
-            speed: Math.random() * 0.8 + 0.35,
-            drift: Math.random() * 0.5 - 0.25,
-            opacity: Math.random() * 0.55 + 0.3
+            y: startAtRandomHeight ? Math.random() * height : -8,
+            radius: Math.random() * 1.8 + 0.7,
+            speed: Math.random() * 0.65 + 0.3,
+            drift: Math.random() * 0.42 - 0.21,
+            baseOpacity: Math.random() * 0.42 + 0.28
         };
     }
 
-    function init() {
-        resize();
-        flakes = Array.from({ length: count }, createFlake);
+    function initialiseSnow() {
+        resizeCanvas();
+        flakes = Array.from(
+            { length: flakeCount },
+            () => createFlake(true)
+        );
     }
 
-    function animate() {
+    function animateSnow() {
         ctx.clearRect(0, 0, width, height);
 
-        flakes.forEach(flake => {
-            ctx.beginPath();
-            ctx.arc(
-                flake.x,
-                flake.y,
-                flake.radius,
-                0,
-                Math.PI * 2
-            );
+        for (const flake of flakes) {
+            /*
+               Icy blue flakes gradually fade as they fall,
+               so they remain a subtle background detail.
+            */
+            const progress = Math.min(1, Math.max(0, flake.y / height));
+            const fade = Math.max(0.08, 1 - progress * 0.88);
+            const alpha = flake.baseOpacity * fade;
 
-            ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(105, 165, 255, ${alpha})`;
             ctx.fill();
 
             flake.y += flake.speed;
             flake.x += flake.drift;
 
-            if (flake.y > height + 5) {
-                flake.y = -5;
-                flake.x = Math.random() * width;
+            if (flake.y > height + 8) {
+                Object.assign(flake, createFlake(false));
             }
 
-            if (flake.x > width + 5) flake.x = -5;
-            if (flake.x < -5) flake.x = width + 5;
-        });
+            if (flake.x > width + 8) flake.x = -8;
+            if (flake.x < -8) flake.x = width + 8;
+        }
 
-        requestAnimationFrame(animate);
+        requestAnimationFrame(animateSnow);
     }
 
-    init();
-    window.addEventListener("resize", init);
-    animate();
+    initialiseSnow();
+    window.addEventListener("resize", initialiseSnow, { passive: true });
+    animateSnow();
 })();
 </script>
+
 </body>
 </html>
