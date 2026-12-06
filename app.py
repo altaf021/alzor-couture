@@ -1995,7 +1995,7 @@ def get_custom_products(include_inactive=False):
                     "category": category or "CO-ORD SET",
                     "price": int(price or 0),
                     "original_price": int(orig_price or 0) if orig_price else None,
-                    "images": images if images else ["logo.png"],
+                    "images": images if images else ["Luxurious Christmas Gold A Monogram.png"],
                     "description": desc or "",
                     "details": details,
                     "care": care or "Dry clean recommended.",
@@ -2117,7 +2117,7 @@ def delete_custom_product(slug):
                 category = base_prod.get("category", "CO-ORD SET")
                 price = int(base_prod.get("price", 0))
                 orig_price = int(base_prod.get("original_price", 0)) if base_prod.get("original_price") else 0
-                images = base_prod.get("images", ["logo.png"])
+                images = base_prod.get("images", ["Luxurious Christmas Gold A Monogram.png"])
                 desc = base_prod.get("description", "")
                 details = base_prod.get("details", [])
                 care = base_prod.get("care", "Dry clean recommended.")
@@ -2167,7 +2167,7 @@ def toggle_product_active(slug):
             category = base_prod.get("category", "CO-ORD SET")
             price = int(base_prod.get("price", 0))
             orig_price = int(base_prod.get("original_price", 0)) if base_prod.get("original_price") else 0
-            images = base_prod.get("images", ["logo.png"])
+            images = base_prod.get("images", ["Luxurious Christmas Gold A Monogram.png"])
             desc = base_prod.get("description", "")
             details = base_prod.get("details", [])
             care = base_prod.get("care", "Dry clean recommended.")
@@ -4243,7 +4243,7 @@ def admin_api_save_product():
             images = [images] if images else []
 
     if not images:
-        images = ["logo.png"]
+        images = ["Luxurious Christmas Gold A Monogram.png"]
 
     category = (data.get("category") or "CO-ORD SET").strip().upper()
     description = (data.get("description") or "").strip()
@@ -4371,9 +4371,9 @@ def serve_uploaded_image(rest=None, filename=None):
         app.logger.warning(f"Error retrieving image {target_name} from database: {e}")
 
     # Fallback placeholder to prevent broken UI
-    logo_path = os.path.join(STATIC_DIR, "images", "logo.png")
+    logo_path = os.path.join(STATIC_DIR, "images", "Luxurious Christmas Gold A Monogram.png")
     if os.path.isfile(logo_path):
-        return send_from_directory(os.path.join(STATIC_DIR, "images"), "logo.png"), 404
+        return send_from_directory(os.path.join(STATIC_DIR, "images"), "Luxurious Christmas Gold A Monogram.png"), 404
 
     return Response(b"", status=404)
 
@@ -4739,7 +4739,7 @@ def healthz():
 def favicon():
     return send_from_directory(
         os.path.join(app.root_path, "static", "images"),
-        "logo.png",
+        "Luxurious Christmas Gold A Monogram.png",
         mimetype="image/png"
     )
 
