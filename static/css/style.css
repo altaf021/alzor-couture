@@ -2900,3 +2900,25 @@ body {
     }
 }
 
+/* ALZOR — FIX HERO BLUE GRADIENT */
+
+.hero {
+    position: relative;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(8, 25, 52, 0.98) 0%,
+        rgba(8, 25, 52, 0.90) 25%,
+        rgba(8, 25, 52, 0.55) 40%,
+        rgba(8, 25, 52, 0.12) 49%,
+        rgba(8, 25, 52, 0) 55%
+    ) !important;
+}
+
+/* Keep the model and original photograph clear */
+.hero img {
+    filter: none !important;
+}
+
