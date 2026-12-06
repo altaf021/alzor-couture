@@ -2921,4 +2921,7 @@ body {
 .hero img {
     filter: none !important;
 }
-
+/* Completely remove Santa and his sleigh */
+#alzor-santa-flight {
+    display: none !important;
+}
