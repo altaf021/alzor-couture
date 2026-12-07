@@ -873,13 +873,13 @@ DRESSES = [
             "Flattering V-neckline",
             "Gathered waist detail"
         ]
-    },
+    },      
         {
         "name": "Alzor Lime Élan",
         "slug": "alzor-lime-elan",
         "category": "DRESS",
-        "price": 7559,
-            "original_price": 9499,
+        "price": 6999,
+            "original_price": 9799,
         "images": [
             "GR-2.jpeg",
             "GR-4.jpeg",
