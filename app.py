@@ -292,8 +292,8 @@ PRODUCTS =  [
         "name": "Alzor Eclipse Ensemble",
         "slug": "alzor-eclipse-ensemble",
         "category": "CO-ORD SET",
-        "price": 7999,
-        "original_price": 9959,
+        "price": 7599,
+        "original_price": 10699,
         "images": [
             "AEE-1.png",
             "AEE-2.png",
