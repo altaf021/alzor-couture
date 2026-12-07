@@ -743,7 +743,7 @@ DRESSES = [
     "slug": "verdant-muse-dress",
     "category": "DRESS",
     "price": 8999,
-    "original_price": 10999,
+    "original_price": 12599,
 
     "images": [
         "1000195301.jpg.jpeg",
