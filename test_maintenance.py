@@ -57,7 +57,7 @@ def main():
     assert r_api.get_json().get("maintenance") is True
 
     # Static, healthz, admin, and Razorpay webhook stay operational
-    assert client.get("/static/images/logo.png").status_code == 200
+    assert client.get("/static/Luxurious%20Christmas%20Gold%20A%20Monogram.png").status_code == 200
     r_hz = client.get("/healthz")
     assert r_hz.status_code == 200
     assert r_hz.get_json()["maintenance_mode"] is True
