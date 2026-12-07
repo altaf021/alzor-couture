@@ -857,8 +857,8 @@ DRESSES = [
         "name": "Classic Dottie",
         "slug": "classic-dottie",
         "category": "DRESS",
-        "price": 4599,
-            "original_price": 5899,
+        "price": 5999,
+            "original_price": 8499,
         "images": [
             "CD-1.jpeg",
             "CD-2.jpeg",
