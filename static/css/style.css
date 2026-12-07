@@ -2701,3 +2701,227 @@ svg.alzor-header-icon,
     height: auto;
     display: block;
 }
+
+
+
+/* =========================================================
+   ALZOR COUTURE — MIDNIGHT CHRISTMAS THEME
+   Background surfaces become midnight blue.
+   Product photography and product image frames stay unchanged.
+========================================================= */
+
+:root {
+    --ivory: #081a33;
+    --cream: #0d2342;
+    --white: #ffffff;
+    --black: #f4f7fc;
+    --text: #e8eef8;
+    --muted: #b9c7da;
+    --line: rgba(211, 226, 246, .22);
+}
+
+/* Full-page night-sky base */
+html,
+body {
+    background: linear-gradient(
+        180deg,
+        #061329 0%,
+        #0a1d3b 42%,
+        #102b50 72%,
+        #07172f 100%
+    ) fixed !important;
+    color: #f4f7fc;
+}
+
+/* Header */
+.site-header {
+    background: rgba(5, 18, 39, .94) !important;
+    border-bottom: 1px solid rgba(220, 233, 250, .18) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.nav-link,
+.header-action,
+.site-header .header-action,
+.mobile-menu-button span {
+    color: #f3f6fc !important;
+}
+
+.mobile-menu {
+    background: rgba(5, 18, 39, .98) !important;
+    border-bottom-color: rgba(220, 233, 250, .18) !important;
+}
+
+.mobile-menu a {
+    color: #f3f6fc !important;
+    border-bottom-color: rgba(220, 233, 250, .15) !important;
+}
+
+/* Hero: retain the original model photograph, but tint its studio-white
+   background with a subtle midnight-blue veil and keep copy readable. */
+.hero {
+    background: #081a33 !important;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(6, 19, 41, .94) 0%,
+        rgba(7, 22, 45, .82) 28%,
+        rgba(8, 27, 55, .56) 55%,
+        rgba(8, 27, 55, .30) 78%,
+        rgba(8, 27, 55, .22) 100%
+    ) !important;
+}
+
+.hero-content h1,
+.hero-content h1 span,
+.hero-title-motion,
+.hero-title-motion span {
+    color: #f7f8fc !important;
+}
+
+.hero-text,
+.hero-text-motion {
+    color: #d7e1ef !important;
+}
+
+.hero-look,
+.hero-microcopy,
+.hero-scroll,
+.hero-vertical-wordmark {
+    color: rgba(240, 246, 255, .78) !important;
+}
+
+.hero-cta-motion,
+.hero .primary-button {
+    background: #f3f6fc !important;
+    border-color: #f3f6fc !important;
+    color: #081a33 !important;
+}
+
+/* Main homepage sections: transparent so the midnight background shows
+   through behind product cards, category tiles and Instagram tiles. */
+.new-arrivals,
+.categories,
+.instagram-section,
+.newsletter,
+.site-footer {
+    background: transparent !important;
+}
+
+.section-heading h2,
+.section-heading p:last-child,
+.product-card-info h3,
+.product-card-price,
+.instagram-section h2,
+.newsletter h2,
+.newsletter-content > p:not(.eyebrow),
+.footer-brand p,
+.footer-links a {
+    color: #f1f5fb !important;
+}
+
+.product-card-category,
+.eyebrow,
+.arrival-category {
+    color: #d6b77f !important;
+}
+
+.product-card-price,
+.price-current,
+.price-request,
+.arrival-info-row p {
+    color: #f1f5fb !important;
+}
+
+.price-original {
+    color: #b8c4d5 !important;
+}
+
+/* Keep original product photography, image backgrounds and badges intact.
+   These are deliberately NOT made transparent or recoloured. */
+.product-card-image,
+.arrival-image,
+.category-card,
+.category-card img,
+.instagram-card {
+    background-color: #f0ede7;
+}
+
+.newsletter-form {
+    border-bottom-color: rgba(231, 239, 250, .55) !important;
+}
+
+.newsletter-form input,
+.newsletter-form button {
+    color: #f4f7fc !important;
+}
+
+.site-footer {
+    border-top-color: rgba(220, 233, 250, .18) !important;
+}
+
+.footer-links a:hover {
+    color: #d6b77f !important;
+}
+
+.footer-bottom {
+    color: #aab9ce !important;
+    border-top-color: rgba(220, 233, 250, .18) !important;
+}
+
+/* Mobile hero uses the same night palette rather than restoring ivory. */
+@media (max-width: 768px) {
+    .hero {
+        background: #081a33 !important;
+    }
+
+    .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(6, 19, 41, .20) 0%,
+            rgba(6, 19, 41, .42) 32%,
+            rgba(6, 19, 41, .82) 66%,
+            rgba(6, 19, 41, .96) 90%,
+            rgba(6, 19, 41, .98) 100%
+        ) !important;
+    }
+
+    .hero-text,
+    .hero-text-motion {
+        color: #d7e1ef !important;
+    }
+
+    .hero-look {
+        background: rgba(6, 19, 41, .72) !important;
+        color: #f4f7fc !important;
+    }
+}
+
+/* ALZOR — FIX HERO BLUE GRADIENT */
+
+.hero {
+    position: relative;
+}
+
+.hero-overlay {
+    background: linear-gradient(
+        90deg,
+        rgba(8, 25, 52, 0.98) 0%,
+        rgba(8, 25, 52, 0.90) 25%,
+        rgba(8, 25, 52, 0.55) 40%,
+        rgba(8, 25, 52, 0.12) 49%,
+        rgba(8, 25, 52, 0) 55%
+    ) !important;
+}
+
+/* Keep the model and original photograph clear */
+.hero img {
+    filter: none !important;
+}
+/* Completely remove Santa and his sleigh */
+#alzor-santa-flight {
+    display: none !important;
+}

@@ -737,6 +737,44 @@ PRODUCTS =  [
 # =========================================================
 
 DRESSES = [
+    {
+    "name": "Verdant Muse Dress",
+    "slug": "verdant-muse-dress",
+    "category": "DRESS",
+    "price": 8999,
+    "original_price": 10999,
+
+    "images": [
+        "1000195301.jpg.jpeg",
+        "1000195308.jpg.jpeg",
+        "1000195303.jpg.jpeg",
+        "1000195305.jpg.jpeg",
+        "1000195276.jpg.jpeg"
+    ],
+
+    "description": (
+        "Make a statement with the Verdant Muse Dress by "
+        "Alzor Couture. Featuring a sophisticated black "
+        "silhouette enhanced with striking lime-green "
+        "botanical detailing, this elegant dress brings "
+        "together contemporary artistry and timeless style. "
+        "Designed with delicate textured accents and a "
+        "beautifully flowing A-line silhouette, it is a "
+        "distinctive choice for stylish occasions."
+    ),
+
+    "details": [
+        "Elegant black dress",
+        "Lime-green botanical detailing",
+        "Sophisticated A-line silhouette",
+        "Long sleeves",
+        "Distinctive textured embellishments",
+        "Statement contemporary design",
+        "Suitable for parties and special occasions"
+    ],
+
+    "care": "Professional dry cleaning recommended."
+},
 
     {
         "name": "Teal Fairy Dress",
@@ -834,12 +872,13 @@ DRESSES = [
         "price": 7559,
             "original_price": 9499,
         "images": [
-            "GR-1.jpeg",
             "GR-2.jpeg",
-            "GR-3.jpeg",
             "GR-4.jpeg",
-            "GR-5.jpeg",
+            "GR-3.jpeg"
             "GR-6.jpeg"
+            "GR-1.jpeg"            
+            "GR-5.jpeg"
+            
         ],
         "description":
             "A graceful expression of modern elegance, Alzor Lime Élan features a soft lime-toned dress with delicate layered flutter sleeves, a flattering V-neckline and a beautifully defined waist. Finished with delicate floral detailing and an elegant asymmetrical hemline, this design brings effortless charm to special occasions and daytime celebrations.",
@@ -854,44 +893,6 @@ DRESSES = [
             "Care instructions to be confirmed."
     },
     
-{
-    "name": "Verdant Muse Dress",
-    "slug": "verdant-muse-dress",
-    "category": "DRESS",
-    "price": 8999,
-    "original_price": 10999,
-
-    "images": [
-        "1000195301.jpg.jpeg",
-        "1000195308.jpg.jpeg",
-        "1000195303.jpg.jpeg",
-        "1000195305.jpg.jpeg",
-        "1000195276.jpg.jpeg"
-    ],
-
-    "description": (
-        "Make a statement with the Verdant Muse Dress by "
-        "Alzor Couture. Featuring a sophisticated black "
-        "silhouette enhanced with striking lime-green "
-        "botanical detailing, this elegant dress brings "
-        "together contemporary artistry and timeless style. "
-        "Designed with delicate textured accents and a "
-        "beautifully flowing A-line silhouette, it is a "
-        "distinctive choice for stylish occasions."
-    ),
-
-    "details": [
-        "Elegant black dress",
-        "Lime-green botanical detailing",
-        "Sophisticated A-line silhouette",
-        "Long sleeves",
-        "Distinctive textured embellishments",
-        "Statement contemporary design",
-        "Suitable for parties and special occasions"
-    ],
-
-    "care": "Professional dry cleaning recommended."
-},
         {
         "name": "Blush Étoile Dress",
         "slug": "blush-etoile-dress",
@@ -2248,7 +2249,7 @@ def get_custom_products(include_inactive=False):
                     "category": category or "CO-ORD SET",
                     "price": int(price or 0),
                     "original_price": int(orig_price or 0) if orig_price else None,
-                    "images": images if images else ["logo.png"],
+                    "images": images if images else ["Luxurious Christmas Gold A Monogram.png"],
                     "description": desc or "",
                     "details": details,
                     "care": care or "Dry clean recommended.",
@@ -2370,7 +2371,7 @@ def delete_custom_product(slug):
                 category = base_prod.get("category", "CO-ORD SET")
                 price = int(base_prod.get("price", 0))
                 orig_price = int(base_prod.get("original_price", 0)) if base_prod.get("original_price") else 0
-                images = base_prod.get("images", ["logo.png"])
+                images = base_prod.get("images", ["Luxurious Christmas Gold A Monogram.png"])
                 desc = base_prod.get("description", "")
                 details = base_prod.get("details", [])
                 care = base_prod.get("care", "Dry clean recommended.")
@@ -2420,7 +2421,7 @@ def toggle_product_active(slug):
             category = base_prod.get("category", "CO-ORD SET")
             price = int(base_prod.get("price", 0))
             orig_price = int(base_prod.get("original_price", 0)) if base_prod.get("original_price") else 0
-            images = base_prod.get("images", ["logo.png"])
+            images = base_prod.get("images", ["Luxurious Christmas Gold A Monogram.png"])
             desc = base_prod.get("description", "")
             details = base_prod.get("details", [])
             care = base_prod.get("care", "Dry clean recommended.")
@@ -2444,6 +2445,8 @@ def toggle_product_active(slug):
             return new_active
 
 
+
+
 def get_all_products(include_inactive=False):
     """Return all products: custom products first, then non-overridden catalog pieces."""
     all_custom = get_custom_products(include_inactive=True)
@@ -2463,6 +2466,7 @@ def get_all_products(include_inactive=False):
     else:
         active_custom = [p for p in all_custom if p.get("is_active")]
         return active_custom + base
+
 
 
 # =========================================================
@@ -2546,16 +2550,40 @@ def inject_global_values():
         "razorpay_is_test": RAZORPAY_IS_TEST
     }
 
-
 # =========================================================
 # HOME
 # =========================================================
 
 @app.route("/")
 def home():
+    products = get_all_products()
+
+    # Products to display first on the homepage
+    priority_order = [
+        "verdant-muse-dress",
+        "denim-elan-fringe-short-set",
+        "denim-elan-co-ord-set",
+        "scarlet-petal-dress",
+        "classic-dottie",
+        "lunar-elan-dress",
+        "maroon-elan-co-ord-set",
+    ]
+
+    priority_index = {
+        slug: index
+        for index, slug in enumerate(priority_order)
+    }
+
+    products.sort(
+        key=lambda p: priority_index.get(
+            p.get("slug"),
+            len(priority_order)
+        )
+    )
+
     return render_template(
         "index.html",
-        products=get_all_products(),
+        products=products,
         instagram_posts=INSTAGRAM_POSTS
     )
 
@@ -4532,7 +4560,7 @@ def admin_api_save_product():
             images = [images] if images else []
 
     if not images:
-        images = ["logo.png"]
+        images = ["Luxurious Christmas Gold A Monogram.png"]
 
     category = (data.get("category") or "CO-ORD SET").strip().upper()
     description = (data.get("description") or "").strip()
@@ -4660,9 +4688,9 @@ def serve_uploaded_image(rest=None, filename=None):
         app.logger.warning(f"Error retrieving image {target_name} from database: {e}")
 
     # Fallback placeholder to prevent broken UI
-    logo_path = os.path.join(STATIC_DIR, "images", "logo.png")
+    logo_path = os.path.join(STATIC_DIR, "images", "Luxurious Christmas Gold A Monogram.png")
     if os.path.isfile(logo_path):
-        return send_from_directory(os.path.join(STATIC_DIR, "images"), "logo.png"), 404
+        return send_from_directory(os.path.join(STATIC_DIR, "images"), "Luxurious Christmas Gold A Monogram.png"), 404
 
     return Response(b"", status=404)
 
@@ -5030,7 +5058,7 @@ def healthz():
 def favicon():
     return send_from_directory(
         os.path.join(app.root_path, "static", "images"),
-        "logo.png",
+        "Luxurious Christmas Gold A Monogram.png",
         mimetype="image/png"
     )
 
