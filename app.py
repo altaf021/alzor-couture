@@ -1114,6 +1114,27 @@ def ensure_database_schema(conn, is_postgres=True):
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_image_visibility (
+                product_slug TEXT NOT NULL,
+                image_filename TEXT NOT NULL,
+                is_hidden BOOLEAN NOT NULL DEFAULT FALSE,
+                updated_by TEXT NOT NULL DEFAULT 'admin',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY (product_slug, image_filename)
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_image_visibility_log (
+                id SERIAL PRIMARY KEY,
+                product_slug TEXT NOT NULL,
+                image_filename TEXT NOT NULL,
+                action TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
     else:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS alzor_orders (
@@ -1219,6 +1240,27 @@ def ensure_database_schema(conn, is_postgres=True):
                 actor TEXT NOT NULL,
                 reason TEXT NOT NULL DEFAULT '',
                 eta TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_image_visibility (
+                product_slug TEXT NOT NULL,
+                image_filename TEXT NOT NULL,
+                is_hidden INTEGER NOT NULL DEFAULT 0,
+                updated_by TEXT NOT NULL DEFAULT 'admin',
+                updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+                PRIMARY KEY (product_slug, image_filename)
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_image_visibility_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_slug TEXT NOT NULL,
+                image_filename TEXT NOT NULL,
+                action TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
         """)
@@ -2455,10 +2497,131 @@ def toggle_product_active(slug):
 
 
 
+# =========================================================
+# PRODUCT IMAGE VISIBILITY MANAGEMENT
+# =========================================================
+
+def get_hidden_images_map():
+    """Return {product_slug: set(hidden_image_filenames)} from database."""
+    hidden_map = {}
+    try:
+        with get_db_cursor() as (cur, is_pg):
+            cond = "WHERE is_hidden = TRUE" if is_pg else "WHERE is_hidden = 1"
+            cur.execute(f"SELECT product_slug, image_filename FROM alzor_image_visibility {cond}")
+            for slug, fname in cur.fetchall():
+                if slug and fname:
+                    hidden_map.setdefault(slug, set()).add(fname)
+    except Exception:
+        app.logger.debug("Could not load image visibility map; defaulting to all visible.")
+    return hidden_map
+
+
+def apply_image_visibility(product_dict, hidden_set, for_admin=False):
+    """
+    Filter hidden images for storefront rendering while preserving all original
+    images for admin inspection and guaranteeing a safe non-empty gallery fallback.
+    """
+    orig_images = list(product_dict.get("images") or [])
+    if not orig_images:
+        orig_images = ["Luxurious Christmas Gold A Monogram.png"]
+
+    visible_images = [img for img in orig_images if img not in hidden_set]
+    fallback_applied = False
+    if not visible_images:
+        visible_images = [orig_images[0]]
+        fallback_applied = True
+
+    if for_admin:
+        product_dict["all_images"] = orig_images
+        product_dict["hidden_images"] = [img for img in orig_images if img in hidden_set]
+        product_dict["visible_images"] = visible_images
+        product_dict["images"] = orig_images
+        product_dict["visibility_fallback_applied"] = fallback_applied
+    else:
+        product_dict["images"] = visible_images
+
+    return product_dict
+
+
+def set_image_visibility(product_slug, image_filename, is_hidden, actor="admin_portal", reason=""):
+    """Persist visibility state for a single product image and record an audit log entry."""
+    hidden_bool = bool(is_hidden)
+    action_label = "HIDE" if hidden_bool else "SHOW"
+    with get_db_cursor() as (cur, is_pg):
+        ph = "%s" if is_pg else "?"
+        val = hidden_bool if is_pg else (1 if hidden_bool else 0)
+        if is_pg:
+            cur.execute(
+                f"""INSERT INTO alzor_image_visibility (product_slug, image_filename, is_hidden, updated_by, updated_at)
+                    VALUES ({ph}, {ph}, {ph}, {ph}, NOW())
+                    ON CONFLICT (product_slug, image_filename) DO UPDATE SET
+                    is_hidden = EXCLUDED.is_hidden,
+                    updated_by = EXCLUDED.updated_by,
+                    updated_at = NOW()""",
+                (product_slug, image_filename, val, actor)
+            )
+        else:
+            cur.execute(
+                f"""INSERT OR REPLACE INTO alzor_image_visibility (product_slug, image_filename, is_hidden, updated_by, updated_at)
+                    VALUES ({ph}, {ph}, {ph}, {ph}, datetime('now'))""",
+                (product_slug, image_filename, val, actor)
+            )
+        cur.execute(
+            f"""INSERT INTO alzor_image_visibility_log (product_slug, image_filename, action, actor, reason)
+                VALUES ({ph}, {ph}, {ph}, {ph}, {ph})""",
+            (product_slug, image_filename, action_label, actor, (reason or "").strip())
+        )
+
+
+def restore_all_product_images(product_slug, actor="admin_portal", reason="Restored all hidden images"):
+    """Reversibly restore all hidden images for a product and log the action."""
+    with get_db_cursor() as (cur, is_pg):
+        ph = "%s" if is_pg else "?"
+        val = False if is_pg else 0
+        now_expr = "NOW()" if is_pg else "datetime('now')"
+        cur.execute(
+            f"UPDATE alzor_image_visibility SET is_hidden = {ph}, updated_by = {ph}, updated_at = {now_expr} WHERE product_slug = {ph}",
+            (val, actor, product_slug)
+        )
+        cur.execute(
+            f"""INSERT INTO alzor_image_visibility_log (product_slug, image_filename, action, actor, reason)
+                VALUES ({ph}, {ph}, {ph}, {ph}, {ph})""",
+            (product_slug, "*", "RESTORE_ALL", actor, (reason or "").strip())
+        )
+
+
+def get_image_visibility_logs(product_slug, limit=15):
+    """Return recent image visibility audit log entries for a product."""
+    try:
+        with get_db_cursor() as (cur, is_pg):
+            ph = "%s" if is_pg else "?"
+            cur.execute(
+                f"""SELECT id, image_filename, action, actor, reason, created_at
+                    FROM alzor_image_visibility_log
+                    WHERE product_slug = {ph}
+                    ORDER BY id DESC LIMIT {ph}""",
+                (product_slug, limit)
+            )
+            return [
+                {
+                    "id": r[0],
+                    "image_filename": r[1],
+                    "action": r[2],
+                    "actor": r[3],
+                    "reason": r[4],
+                    "created_at": str(r[5])
+                }
+                for r in cur.fetchall()
+            ]
+    except Exception:
+        return []
+
+
 def get_all_products(include_inactive=False):
     """Return all products: custom products first, then non-overridden catalog pieces."""
     all_custom = get_custom_products(include_inactive=True)
     custom_map = {p["slug"]: p for p in all_custom}
+    hidden_map = get_hidden_images_map()
 
     base = []
     for p in (PRODUCTS + DRESSES):
@@ -2469,11 +2632,11 @@ def get_all_products(include_inactive=False):
             bp["is_custom"] = False
             base.append(bp)
 
-    if include_inactive:
-        return all_custom + base
-    else:
-        active_custom = [p for p in all_custom if p.get("is_active")]
-        return active_custom + base
+    combined = (all_custom + base) if include_inactive else ([p for p in all_custom if p.get("is_active")] + base)
+    return [
+        apply_image_visibility(dict(p), hidden_map.get(p.get("slug"), set()), for_admin=include_inactive)
+        for p in combined
+    ]
 
 
 
@@ -4644,6 +4807,110 @@ def admin_api_toggle_product_active(slug):
     except Exception as e:
         app.logger.exception(f"Error toggling active state for {slug}: {e}")
         return jsonify({"success": False, "message": "Failed to update product status."}), 500
+
+
+@app.route("/admin/api/products/<slug>/images/visibility", methods=["GET"])
+def admin_api_get_image_visibility(slug):
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    p = find_product(slug, include_inactive=True)
+    if not p:
+        return jsonify({"success": False, "message": "Product not found"}), 404
+    return jsonify({
+        "success": True,
+        "slug": slug,
+        "name": p.get("name"),
+        "all_images": p.get("all_images", p.get("images", [])),
+        "hidden_images": p.get("hidden_images", []),
+        "visible_images": p.get("visible_images", p.get("images", [])),
+        "fallback_applied": p.get("visibility_fallback_applied", False),
+        "logs": get_image_visibility_logs(slug, limit=15)
+    })
+
+
+@app.route("/admin/api/products/<slug>/images/visibility/preview", methods=["POST"])
+def admin_api_preview_image_visibility(slug):
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    p = find_product(slug, include_inactive=True)
+    if not p:
+        return jsonify({"success": False, "message": "Product not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    requested_hidden = set(data.get("hidden_images") or [])
+    orig_images = list(p.get("all_images") or p.get("images") or [])
+    preview_dict = apply_image_visibility({"images": orig_images}, requested_hidden, for_admin=True)
+    return jsonify({
+        "success": True,
+        "preview": True,
+        "slug": slug,
+        "all_images": preview_dict["all_images"],
+        "hidden_images": preview_dict["hidden_images"],
+        "visible_images": preview_dict["visible_images"],
+        "fallback_applied": preview_dict["visibility_fallback_applied"]
+    })
+
+
+@app.route("/admin/api/products/<slug>/images/visibility/apply", methods=["POST"])
+def admin_api_apply_image_visibility(slug):
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    p = find_product(slug, include_inactive=True)
+    if not p:
+        return jsonify({"success": False, "message": "Product not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason", "")).strip()
+    orig_images = list(p.get("all_images") or p.get("images") or [])
+    current_hidden = set(p.get("hidden_images") or [])
+
+    if "hidden_images" in data:
+        target_hidden = set(data.get("hidden_images") or [])
+        for img in orig_images:
+            should_hide = img in target_hidden
+            if should_hide != (img in current_hidden):
+                set_image_visibility(slug, img, should_hide, actor="admin_portal", reason=reason)
+    elif "image" in data:
+        img = str(data.get("image", "")).strip()
+        if img not in orig_images:
+            return jsonify({"success": False, "message": "Image not found on this product."}), 400
+        set_image_visibility(slug, img, bool(data.get("is_hidden", False)), actor="admin_portal", reason=reason)
+    else:
+        return jsonify({"success": False, "message": "No visibility changes specified."}), 400
+
+    updated = find_product(slug, include_inactive=True)
+    return jsonify({
+        "success": True,
+        "message": f"Updated image visibility for '{p.get('name')}'.",
+        "all_images": updated.get("all_images", []),
+        "hidden_images": updated.get("hidden_images", []),
+        "visible_images": updated.get("visible_images", []),
+        "fallback_applied": updated.get("visibility_fallback_applied", False),
+        "logs": get_image_visibility_logs(slug, limit=15)
+    })
+
+
+@app.route("/admin/api/products/<slug>/images/visibility/restore", methods=["POST"])
+def admin_api_restore_image_visibility(slug):
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    p = find_product(slug, include_inactive=True)
+    if not p:
+        return jsonify({"success": False, "message": "Product not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    reason = str(data.get("reason", "Restored all hidden images")).strip()
+    restore_all_product_images(slug, actor="admin_portal", reason=reason)
+
+    updated = find_product(slug, include_inactive=True)
+    return jsonify({
+        "success": True,
+        "message": f"All images restored for '{p.get('name')}'.",
+        "all_images": updated.get("all_images", []),
+        "hidden_images": updated.get("hidden_images", []),
+        "visible_images": updated.get("visible_images", []),
+        "logs": get_image_visibility_logs(slug, limit=15)
+    })
 
 
 @app.route("/static/images/prod_<path:rest>")

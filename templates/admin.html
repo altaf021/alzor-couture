@@ -1190,6 +1190,9 @@
                                 <button type="button" class="btn-action-primary" style="padding:5px 12px; font-size:10px; margin-right:4px;" onclick="openProductModal('{{ p.slug }}')">
                                     Edit
                                 </button>
+                                <button type="button" class="btn-action-secondary" style="padding:5px 10px; font-size:10px; margin-right:4px;" onclick="openImageVisibilityModal('{{ p.slug }}', '{{ p.name|e }}')">
+                                    Photos{% if p.hidden_images %} ({{ p.hidden_images|length }} hidden){% endif %}
+                                </button>
                                 <button type="button" class="btn-action-secondary" id="toggle-btn-{{ p.slug }}" style="padding:5px 10px; font-size:10px; margin-right:4px;" onclick="toggleProductActive('{{ p.slug }}')">
                                     {{ 'Unpublish' if p.is_active else 'Publish' }}
                                 </button>
@@ -1676,6 +1679,50 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- IMAGE VISIBILITY & PREVIEW MODAL -->
+    <div id="imageVisibilityModal" class="modal-overlay" onclick="if(event.target === this) closeImageVisibilityModal()">
+        <div class="modal-content" style="max-width:760px;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="ivm_title" style="color:var(--gold);">Image Visibility &amp; Preview</h2>
+                    <span id="ivm_subtitle" style="font-size:11px; color:var(--muted);">Toggle individual photo visibility and preview storefront gallery before applying.</span>
+                </div>
+                <button type="button" class="modal-close" onclick="closeImageVisibilityModal()">✕</button>
+            </div>
+            <input type="hidden" id="ivm_slug" value="">
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:8px;">
+                    All Original Product Photos (Files Are Never Deleted)
+                </label>
+                <div id="ivm_images_grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:12px;"></div>
+            </div>
+            <div style="margin-bottom:16px; padding:12px; background:rgba(255,255,255,0.03); border:1px solid var(--border-light); border-radius:2px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); font-weight:700;">Storefront Gallery Preview</span>
+                    <button type="button" class="btn-action-secondary" style="padding:4px 10px; font-size:10px;" onclick="previewImageVisibility()">Refresh Preview</button>
+                </div>
+                <div id="ivm_preview_strip" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;"></div>
+                <div id="ivm_fallback_note" style="display:none; margin-top:8px; font-size:11px; color:#fbbf24;">
+                    Note: At least 1 photo must remain visible on the storefront, so the first image is automatically kept as a safe fallback.
+                </div>
+            </div>
+            <div class="form-field" style="margin-bottom:14px;">
+                <label>Audit Reason (Optional)</label>
+                <input type="text" id="ivm_reason" placeholder="e.g. Temporarily hide alternate angle during photoshoot update">
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+                <button type="button" class="btn-action-secondary" onclick="restoreAllProductImages()" style="color:#5ddc7c; border-color:rgba(93,220,124,0.35);">
+                    Restore All Hidden Images
+                </button>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn-action-secondary" onclick="closeImageVisibilityModal()">Cancel</button>
+                    <button type="button" class="btn-action-primary" onclick="applyImageVisibility()">Apply Visibility Changes</button>
+                </div>
+            </div>
+            <div id="ivm_logs_wrap" style="border-top:1px solid var(--border); padding-top:12px; font-size:11px; color:var(--muted);"></div>
         </div>
     </div>
 
@@ -2797,6 +2844,132 @@
                     alert("Network error activating maintenance mode.");
                 }
             }
+        }
+
+        let ivmAllImages = [];
+        let ivmPendingHidden = new Set();
+
+        function closeImageVisibilityModal() {
+            document.getElementById("imageVisibilityModal").classList.remove("open");
+        }
+
+        async function openImageVisibilityModal(slug, name) {
+            document.getElementById("ivm_slug").value = slug;
+            document.getElementById("ivm_title").textContent = "Image Visibility: " + (name || slug);
+            document.getElementById("ivm_reason").value = "";
+            document.getElementById("imageVisibilityModal").classList.add("open");
+
+            try {
+                const res = await fetch(`/admin/api/products/${encodeURIComponent(slug)}/images/visibility`);
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || "Could not load image visibility.");
+                    return;
+                }
+                ivmAllImages = data.all_images || [];
+                ivmPendingHidden = new Set(data.hidden_images || []);
+                renderImageVisibilityGrid();
+                renderImageVisibilityLogs(data.logs || []);
+                await previewImageVisibility();
+            } catch (err) {
+                alert("Network error loading image visibility.");
+            }
+        }
+
+        function renderImageVisibilityGrid() {
+            const grid = document.getElementById("ivm_images_grid");
+            grid.innerHTML = ivmAllImages.map((img, idx) => {
+                const isHidden = ivmPendingHidden.has(img);
+                return `
+                    <div style="border:1px solid ${isHidden ? 'rgba(239,68,68,0.45)' : 'var(--border)'}; background:rgba(255,255,255,0.02); padding:8px; border-radius:2px; text-align:center;">
+                        <img src="/static/images/${encodeURIComponent(img)}" alt="${escapeHtml(img)}" style="width:100%; height:120px; object-fit:cover; opacity:${isHidden ? '0.35' : '1'}; border-radius:2px; margin-bottom:6px;">
+                        <div style="font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:6px;">${escapeHtml(img)}</div>
+                        <button type="button" class="btn-action-secondary" style="width:100%; padding:4px 6px; font-size:10px; color:${isHidden ? '#5ddc7c' : '#fca5a5'};" onclick="togglePendingImageHidden('${escapeHtml(img)}')">
+                            ${isHidden ? 'Hidden (Click to Show)' : 'Visible (Click to Hide)'}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function togglePendingImageHidden(img) {
+            if (ivmPendingHidden.has(img)) {
+                ivmPendingHidden.delete(img);
+            } else {
+                ivmPendingHidden.add(img);
+            }
+            renderImageVisibilityGrid();
+            previewImageVisibility();
+        }
+
+        async function previewImageVisibility() {
+            const slug = document.getElementById("ivm_slug").value;
+            const strip = document.getElementById("ivm_preview_strip");
+            const note = document.getElementById("ivm_fallback_note");
+            try {
+                const res = await fetch(`/admin/api/products/${encodeURIComponent(slug)}/images/visibility/preview`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ hidden_images: Array.from(ivmPendingHidden) })
+                });
+                const data = await res.json();
+                if (!data.success) return;
+                const vis = data.visible_images || [];
+                strip.innerHTML = vis.map((img, i) => `
+                    <div style="text-align:center;">
+                        <img src="/static/images/${encodeURIComponent(img)}" alt="Preview ${i + 1}" style="width:62px; height:78px; object-fit:cover; border:1px solid var(--gold); border-radius:2px; display:block;">
+                        <span style="font-size:9px; color:var(--muted);">${i === 0 ? 'Cover' : '#' + (i + 1)}</span>
+                    </div>
+                `).join("");
+                note.style.display = data.fallback_applied ? "block" : "none";
+            } catch (err) {
+                console.warn("Preview error:", err);
+            }
+        }
+
+        async function applyImageVisibility() {
+            const slug = document.getElementById("ivm_slug").value;
+            const reason = document.getElementById("ivm_reason").value.trim();
+            try {
+                const res = await fetch(`/admin/api/products/${encodeURIComponent(slug)}/images/visibility/apply`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ hidden_images: Array.from(ivmPendingHidden), reason: reason })
+                });
+                const data = await res.json();
+                alert(data.message || "Visibility updated.");
+                if (data.success) window.location.reload();
+            } catch (err) {
+                alert("Network error applying visibility changes.");
+            }
+        }
+
+        async function restoreAllProductImages() {
+            const slug = document.getElementById("ivm_slug").value;
+            if (!confirm("Restore all hidden images for this product?")) return;
+            try {
+                const res = await fetch(`/admin/api/products/${encodeURIComponent(slug)}/images/visibility/restore`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ reason: "Restored all images via Admin UI" })
+                });
+                const data = await res.json();
+                alert(data.message || "All images restored.");
+                if (data.success) window.location.reload();
+            } catch (err) {
+                alert("Network error restoring images.");
+            }
+        }
+
+        function renderImageVisibilityLogs(logs) {
+            const wrap = document.getElementById("ivm_logs_wrap");
+            if (!logs || !logs.length) {
+                wrap.innerHTML = "<span>No visibility changes recorded for this product yet.</span>";
+                return;
+            }
+            wrap.innerHTML = "<strong>Recent Visibility Audit Log:</strong><ul style='margin:6px 0 0 16px;'>" +
+                logs.slice(0, 5).map(l => `<li>[${escapeHtml(l.created_at)}] <strong>${escapeHtml(l.action)}</strong> ${escapeHtml(l.image_filename)} by ${escapeHtml(l.actor)}${l.reason ? ' — ' + escapeHtml(l.reason) : ''}</li>`).join("") +
+                "</ul>";
         }
 
         function escapeHtml(str) {
