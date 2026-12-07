@@ -663,8 +663,8 @@ PRODUCTS =  [
     "name": "Ivory Royale Co-ord Set",
     "slug": "ivory-royale-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 7599,
-      "original_price": 10999,
+    "price": 8499,
+      "original_price": 11899,
 
     "images": [
         "1000195297.jpg.jpeg",
