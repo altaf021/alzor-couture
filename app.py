@@ -598,8 +598,8 @@ PRODUCTS =  [
     "name": "Emerald Éclat Co-ord Set",
     "slug": "emerald-eclat-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 5999,
-    "original_price": 7499,
+    "price": 9099,
+    "original_price": 6499,
 
     "images": [
         "1000195263.jpg.jpeg",
@@ -635,7 +635,8 @@ PRODUCTS =  [
     "name": "Ivory Allure Set",
     "slug": "ivory-allure-set",
     "category": "CO-ORD SET",
-    "price": 9699,
+    "price": 9099,
+    "original_price": 6499,
 
     "images": [
         "1000195309.jpg.jpeg",
@@ -670,8 +671,8 @@ PRODUCTS =  [
     "name": "Ivory Royale Co-ord Set",
     "slug": "ivory-royale-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 7599,
-      "original_price": 10999,
+    "price": 8499,
+      "original_price": 11899,
 
     "images": [
         "1000195297.jpg.jpeg",
@@ -750,7 +751,7 @@ DRESSES = [
     "slug": "verdant-muse-dress",
     "category": "DRESS",
     "price": 8999,
-    "original_price": 10999,
+    "original_price": 12599,
 
     "images": [
         "1000195301.jpg.jpeg",
