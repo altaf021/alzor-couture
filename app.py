@@ -267,8 +267,8 @@ PRODUCTS =  [
         "name": "Alzor Golden Veil Set",
         "slug": "alzor-golden-veil-set",
         "category": "CO-ORD SET",
-        "price": 6999,
-        "original_price": 8299,
+        "price": 6599,
+        "original_price": 9299,
         "images": [
             "AGVS.png",
             "AGVS-2.png",
