@@ -627,7 +627,8 @@ PRODUCTS =  [
     "name": "Ivory Allure Set",
     "slug": "ivory-allure-set",
     "category": "CO-ORD SET",
-    "price": 9699,
+    "price": 9099,
+    "original_price": 6499,
 
     "images": [
         "1000195309.jpg.jpeg",
