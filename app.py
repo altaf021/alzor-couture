@@ -590,8 +590,8 @@ PRODUCTS =  [
     "name": "Emerald Éclat Co-ord Set",
     "slug": "emerald-eclat-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 5999,
-    "original_price": 7499,
+    "price": 9099,
+    "original_price": 6499,
 
     "images": [
         "1000195263.jpg.jpeg",
