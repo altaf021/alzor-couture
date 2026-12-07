@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, session, jsonify, redirect, u
 import base64
 import csv
 import hashlib
+import hmac
 import io
 import json
 import logging
@@ -17,7 +18,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import string
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 
 from dotenv import load_dotenv
@@ -65,6 +66,13 @@ if not _configured_secret:
     app.logger.warning("WARNING: FLASK_SECRET_KEY is not configured in environment variables. Using fallback key.")
     _configured_secret = "alzor-couture-default-secret-key-please-set-in-env"
 app.secret_key = _configured_secret
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL") or os.getenv("RENDER")),
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
+)
 
 # Security and caching headers
 @app.after_request
@@ -874,11 +882,10 @@ DRESSES = [
         "images": [
             "GR-2.jpeg",
             "GR-4.jpeg",
-            "GR-3.jpeg"
-            "GR-6.jpeg"
-            "GR-1.jpeg"            
+            "GR-3.jpeg",
+            "GR-6.jpeg",
+            "GR-1.jpeg",
             "GR-5.jpeg"
-            
         ],
         "description":
             "A graceful expression of modern elegance, Alzor Lime Élan features a soft lime-toned dress with delicate layered flutter sleeves, a flattering V-neckline and a beautifully defined waist. Finished with delicate floral detailing and an elegant asymmetrical hemline, this design brings effortless charm to special occasions and daytime celebrations.",
@@ -3731,7 +3738,10 @@ def order_invoice(order_number):
         cust_email = (cust.get("email") or "").lower()
         cust_phone = (cust.get("phone") or "").replace(" ", "").replace("-", "").replace("+91", "")
         clean_param = contact_param.replace(" ", "").replace("-", "").replace("+91", "")
-        matches_contact = bool(contact_param == cust_email or (clean_param and clean_param in cust_phone))
+        matches_contact = bool(
+            contact_param == cust_email
+            or (len(clean_param) >= 10 and len(cust_phone) >= 10 and clean_param[-10:] == cust_phone[-10:])
+        )
 
     if not (is_admin or is_last_order or matches_contact):
         return redirect(url_for("track_order", order_number=order_number))
@@ -3992,7 +4002,7 @@ def admin_login():
     if request.method == "POST":
         password = request.form.get("password", "").strip()
         admin_pass = ADMIN_PASSWORD
-        if password and password == admin_pass:
+        if password and admin_pass and hmac.compare_digest(password.encode("utf-8"), admin_pass.encode("utf-8")):
             session["alzor_admin_authenticated"] = True
             session.permanent = True
             return redirect(url_for("admin_dashboard"))
@@ -4688,9 +4698,9 @@ def serve_uploaded_image(rest=None, filename=None):
         app.logger.warning(f"Error retrieving image {target_name} from database: {e}")
 
     # Fallback placeholder to prevent broken UI
-    logo_path = os.path.join(STATIC_DIR, "images", "Luxurious Christmas Gold A Monogram.png")
+    logo_path = os.path.join(STATIC_DIR, "Luxurious Christmas Gold A Monogram.png")
     if os.path.isfile(logo_path):
-        return send_from_directory(os.path.join(STATIC_DIR, "images"), "Luxurious Christmas Gold A Monogram.png"), 404
+        return send_from_directory(STATIC_DIR, "Luxurious Christmas Gold A Monogram.png"), 404
 
     return Response(b"", status=404)
 
@@ -5057,7 +5067,7 @@ def healthz():
 @app.route("/favicon.ico")
 def favicon():
     return send_from_directory(
-        os.path.join(app.root_path, "static", "images"),
+        STATIC_DIR,
         "Luxurious Christmas Gold A Monogram.png",
         mimetype="image/png"
     )

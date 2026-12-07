@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atelier Intelligence &amp; Order Operations — Alzor Couture Admin</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='Luxurious Christmas Gold A Monogram.png') }}">
     <style>
         :root {
             --gold: #ad8a51;
@@ -841,7 +841,7 @@
         <!-- HEADER -->
         <header>
             <div class="header-brand">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alzor Logo">
+                <img src="{{ url_for('static', filename='Luxurious Christmas Gold A Monogram.png') }}" alt="Alzor Logo">
                 <div>
                     <h1>Alzor Couture Atelier</h1>
                     <span>Order Operations &amp; Intelligence Hub</span>
@@ -1153,7 +1153,7 @@
                         {% for p in products %}
                         <tr class="product-catalog-row" id="product-row-{{ p.slug }}" data-name="{{ p.name|lower }}" data-slug="{{ p.slug|lower }}" data-category="{{ p.category|upper }}" data-origin="{{ 'CUSTOM' if p.is_custom else 'CORE' }}" data-status="{{ 'PUBLISHED' if p.is_active else 'DRAFT' }}">
                             <td>
-                                <img src="{{ url_for('static', filename='images/' ~ (p.images[0] if p.images else 'logo.png')) }}" alt="{{ p.name }}" style="width:48px; height:62px; object-fit:cover; border-radius:2px; border:1px solid var(--border); display:block;" onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/logo.png') }}';">
+                                <img src="{{ url_for('static', filename='images/' ~ (p.images[0] if p.images else 'logo.png')) }}" alt="{{ p.name }}" style="width:48px; height:62px; object-fit:cover; border-radius:2px; border:1px solid var(--border); display:block;" onerror="this.onerror=null;this.src='{{ url_for('static', filename='Luxurious Christmas Gold A Monogram.png') }}';">
                             </td>
                             <td>
                                 <div style="font-weight:700; color:#ffffff; font-size:13.5px; margin-bottom:2px;">{{ p.name }}</div>
