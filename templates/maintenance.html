@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Scheduled Maintenance — Alzor Couture</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #fbf9f4 0%, #f3efe6 55%, #ebe4d6 100%);
+            color: #1f1b16;
+            font-family: "Georgia", "Times New Roman", serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .maintenance-card {
+            max-width: 580px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid rgba(173, 138, 81, 0.35);
+            box-shadow: 0 24px 60px rgba(31, 27, 22, 0.08);
+            padding: 48px 36px;
+            text-align: center;
+            border-radius: 4px;
+            position: relative;
+        }
+        .maintenance-card::before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 1px solid rgba(173, 138, 81, 0.16);
+            pointer-events: none;
+        }
+        .brand-logo {
+            height: 62px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 18px;
+        }
+        .eyebrow {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: #ad8a51;
+            margin-bottom: 14px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 400;
+            letter-spacing: 0.6px;
+            color: #1f1b16;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+        .divider {
+            width: 64px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ad8a51, transparent);
+            margin: 0 auto 22px;
+        }
+        .message {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #554e45;
+            margin-bottom: 22px;
+        }
+        .eta-box {
+            display: inline-block;
+            background: #faf7f0;
+            border: 1px solid rgba(173, 138, 81, 0.3);
+            padding: 10px 18px;
+            border-radius: 2px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 12.5px;
+            color: #7c6034;
+            letter-spacing: 0.4px;
+            margin-bottom: 24px;
+        }
+        .concierge {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 13px;
+            color: #6b6358;
+            line-height: 1.6;
+            border-top: 1px solid #eee7da;
+            padding-top: 20px;
+        }
+        .concierge a {
+            color: #937038;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .concierge a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 520px) {
+            .maintenance-card {
+                padding: 36px 22px;
+            }
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="maintenance-card" role="main">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Alzor Couture" class="brand-logo">
+        <div class="eyebrow">Atelier Maintenance</div>
+        <h1>We Are Refining Your Experience</h1>
+        <div class="divider"></div>
+        <p class="message">
+            {{ maintenance_message or "Alzor Couture is currently undergoing scheduled maintenance to serve you better. Existing orders and customer records remain completely safe, and we will return shortly." }}
+        </p>
+        {% if maintenance_eta %}
+        <div class="eta-box">
+            Estimated Return: <strong>{{ maintenance_eta }}</strong>
+        </div>
+        {% endif %}
+        <div class="concierge">
+            Need assistance with an existing order?<br>
+            Reach our Client Concierge at
+            <a href="mailto:contact@alzorcouture.in">contact@alzorcouture.in</a>
+        </div>
+    </main>
+</body>
+</html>

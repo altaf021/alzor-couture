@@ -81,6 +81,51 @@ def add_security_headers(response):
         response.headers["Vary"] = "Cookie"
     return response
 
+
+@app.before_request
+def enforce_maintenance_mode():
+    """
+    When maintenance mode is legitimately activated, serve the luxury maintenance
+    page (HTTP 503) to public storefront visitors while keeping /admin, /static,
+    /healthz, /ping, and /api/razorpay-webhook fully operational.
+    """
+    path = request.path or "/"
+    if (
+        path.startswith("/static/")
+        or path == "/favicon.ico"
+        or path in ("/healthz", "/ping")
+        or path == "/admin"
+        or path.startswith("/admin/")
+        or path == "/api/razorpay-webhook"
+    ):
+        return None
+
+    state = get_maintenance_state()
+    if not state.get("enabled"):
+        return None
+
+    if (
+        path.startswith("/api/")
+        or path in ("/create-razorpay-order", "/verify-razorpay-payment", "/add-to-cart", "/update-cart")
+        or request.is_json
+    ):
+        return jsonify({
+            "success": False,
+            "maintenance": True,
+            "message": state.get("message") or DEFAULT_MAINTENANCE_MESSAGE,
+            "eta": state.get("eta", "")
+        }), 503
+
+    html = render_template(
+        "maintenance.html",
+        maintenance_message=state.get("message") or DEFAULT_MAINTENANCE_MESSAGE,
+        maintenance_eta=state.get("eta", "")
+    )
+    resp = Response(html, status=503, mimetype="text/html")
+    resp.headers["Retry-After"] = "3600"
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return resp
+
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "").strip()
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
 RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
@@ -1042,6 +1087,24 @@ def ensure_database_schema(conn, is_postgres=True):
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_site_settings (
+                setting_key TEXT PRIMARY KEY,
+                setting_value TEXT NOT NULL DEFAULT '',
+                updated_by TEXT NOT NULL DEFAULT 'system',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_maintenance_log (
+                id SERIAL PRIMARY KEY,
+                action TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
+                eta TEXT NOT NULL DEFAULT '',
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
     else:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS alzor_orders (
@@ -1132,6 +1195,24 @@ def ensure_database_schema(conn, is_postgres=True):
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_site_settings (
+                setting_key TEXT PRIMARY KEY,
+                setting_value TEXT NOT NULL DEFAULT '',
+                updated_by TEXT NOT NULL DEFAULT 'system',
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS alzor_maintenance_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                action TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
+                eta TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        """)
 
     seed_initial_data(conn, is_postgres)
 
@@ -1206,6 +1287,179 @@ def get_db_cursor():
             conn.commit()
         finally:
             conn.close()
+
+
+# =========================================================
+# MAINTENANCE & RECOVERY SYSTEM
+# =========================================================
+
+MAINTENANCE_FLAG_PATH = os.path.join(BASE_DIR, "maintenance.flag")
+MAINTENANCE_LOG_PATH = os.path.join(BASE_DIR, "maintenance.log")
+DEFAULT_MAINTENANCE_MESSAGE = (
+    "Alzor Couture is currently undergoing scheduled maintenance to serve you better. "
+    "Existing orders and customer records remain completely safe, and we will return shortly."
+)
+
+
+def _write_maintenance_log_file(action, actor, reason="", eta=""):
+    """Append a structured audit entry to local maintenance.log (best-effort)."""
+    try:
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        entry = f"[{ts}] ACTION={action} | ACTOR={actor} | REASON={reason or 'N/A'} | ETA={eta or 'N/A'}\n"
+        with open(MAINTENANCE_LOG_PATH, "a", encoding="utf-8") as lf:
+            lf.write(entry)
+    except Exception:
+        pass
+
+
+def get_maintenance_state():
+    """
+    Resolve maintenance state safely (disabled by default).
+    Checks:
+      1. Environment variable MAINTENANCE_MODE=true
+      2. Local maintenance.flag file
+      3. Database alzor_site_settings ('maintenance_mode')
+    """
+    env_val = os.getenv("MAINTENANCE_MODE", "").strip().lower()
+    if env_val in ("true", "1", "on", "yes"):
+        return {
+            "enabled": True,
+            "source": "env",
+            "message": os.getenv("MAINTENANCE_MESSAGE", "").strip() or DEFAULT_MAINTENANCE_MESSAGE,
+            "eta": os.getenv("MAINTENANCE_ETA", "").strip()
+        }
+
+    if os.path.isfile(MAINTENANCE_FLAG_PATH):
+        try:
+            with open(MAINTENANCE_FLAG_PATH, "r", encoding="utf-8") as ff:
+                data = json.load(ff)
+            if data.get("enabled"):
+                return {
+                    "enabled": True,
+                    "source": "flag_file",
+                    "message": (data.get("message") or "").strip() or DEFAULT_MAINTENANCE_MESSAGE,
+                    "eta": (data.get("eta") or "").strip()
+                }
+        except Exception:
+            pass
+
+    try:
+        with get_db_cursor() as (cur, is_pg):
+            cur.execute(
+                "SELECT setting_key, setting_value FROM alzor_site_settings WHERE setting_key IN ('maintenance_mode', 'maintenance_message', 'maintenance_eta')"
+            )
+            rows = dict(cur.fetchall())
+            if str(rows.get("maintenance_mode", "")).strip().lower() == "true":
+                return {
+                    "enabled": True,
+                    "source": "database",
+                    "message": (rows.get("maintenance_message") or "").strip() or DEFAULT_MAINTENANCE_MESSAGE,
+                    "eta": (rows.get("maintenance_eta") or "").strip()
+                }
+    except Exception:
+        pass
+
+    return {
+        "enabled": False,
+        "source": "default",
+        "message": DEFAULT_MAINTENANCE_MESSAGE,
+        "eta": ""
+    }
+
+
+def set_maintenance_state(enabled, actor="admin", reason="", eta="", write_flag_file=False):
+    """
+    Reversibly activate or restore maintenance mode.
+    Logs every change to both alzor_maintenance_log (DB) and maintenance.log (file).
+    Never modifies customer orders, products, or payment records.
+    """
+    enabled_bool = bool(enabled)
+    msg_val = (reason or "").strip() or DEFAULT_MAINTENANCE_MESSAGE
+    eta_val = (eta or "").strip()
+    mode_str = "true" if enabled_bool else "false"
+    action_label = "ACTIVATE" if enabled_bool else "RESTORE"
+
+    # 1. Persist in database settings & audit log
+    with get_db_cursor() as (cur, is_pg):
+        ph = "%s" if is_pg else "?"
+        settings_pairs = [
+            ("maintenance_mode", mode_str),
+            ("maintenance_message", msg_val),
+            ("maintenance_eta", eta_val),
+        ]
+        for k, v in settings_pairs:
+            if is_pg:
+                cur.execute(
+                    f"""INSERT INTO alzor_site_settings (setting_key, setting_value, updated_by, updated_at)
+                        VALUES ({ph}, {ph}, {ph}, NOW())
+                        ON CONFLICT (setting_key) DO UPDATE SET
+                        setting_value = EXCLUDED.setting_value,
+                        updated_by = EXCLUDED.updated_by,
+                        updated_at = NOW()""",
+                    (k, v, actor)
+                )
+            else:
+                cur.execute(
+                    f"""INSERT OR REPLACE INTO alzor_site_settings (setting_key, setting_value, updated_by, updated_at)
+                        VALUES ({ph}, {ph}, {ph}, datetime('now'))""",
+                    (k, v, actor)
+                )
+
+        cur.execute(
+            f"""INSERT INTO alzor_maintenance_log (action, actor, reason, eta)
+                VALUES ({ph}, {ph}, {ph}, {ph})""",
+            (action_label, actor, msg_val, eta_val)
+        )
+
+    # 2. Manage local flag file
+    if enabled_bool and write_flag_file:
+        try:
+            with open(MAINTENANCE_FLAG_PATH, "w", encoding="utf-8") as ff:
+                json.dump({
+                    "enabled": True,
+                    "message": msg_val,
+                    "eta": eta_val,
+                    "actor": actor,
+                    "activated_at": datetime.now().isoformat()
+                }, ff, indent=2)
+        except Exception:
+            pass
+    elif not enabled_bool:
+        try:
+            if os.path.isfile(MAINTENANCE_FLAG_PATH):
+                os.remove(MAINTENANCE_FLAG_PATH)
+        except Exception:
+            pass
+
+    # 3. Log to application logger and local maintenance.log
+    app.logger.warning(f"[MAINTENANCE] {action_label} by {actor} | reason='{msg_val}' | eta='{eta_val}'")
+    _write_maintenance_log_file(action_label, actor, msg_val, eta_val)
+    return get_maintenance_state()
+
+
+def get_maintenance_logs(limit=20):
+    """Fetch recent maintenance activation/restoration audit logs."""
+    try:
+        with get_db_cursor() as (cur, is_pg):
+            ph = "%s" if is_pg else "?"
+            cur.execute(
+                f"SELECT id, action, actor, reason, eta, created_at FROM alzor_maintenance_log ORDER BY id DESC LIMIT {ph}",
+                (limit,)
+            )
+            rows = cur.fetchall()
+            return [
+                {
+                    "id": r[0],
+                    "action": r[1],
+                    "actor": r[2],
+                    "reason": r[3],
+                    "eta": r[4],
+                    "created_at": str(r[5])
+                }
+                for r in rows
+            ]
+    except Exception:
+        return []
 
 
 def save_pending_payment(razorpay_order_id, pending):
@@ -3795,6 +4049,9 @@ def admin_dashboard():
         notifications = []
         unread_notifs = 0
 
+    maintenance_state = get_maintenance_state()
+    maintenance_logs = get_maintenance_logs(limit=10)
+
     return render_template(
         "admin.html",
         orders=orders,
@@ -3819,8 +4076,68 @@ def admin_dashboard():
         pending_count=len(pending),
         active_tab=active_tab,
         is_live=RAZORPAY_IS_LIVE,
-        razorpay_key_preview=RAZORPAY_KEY_ID[:12] if RAZORPAY_KEY_ID else "NOT_CONFIGURED"
+        razorpay_key_preview=RAZORPAY_KEY_ID[:12] if RAZORPAY_KEY_ID else "NOT_CONFIGURED",
+        maintenance_state=maintenance_state,
+        maintenance_logs=maintenance_logs
     )
+
+
+@app.route("/admin/api/maintenance/status", methods=["GET"])
+def admin_api_maintenance_status():
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    return jsonify({
+        "success": True,
+        "state": get_maintenance_state(),
+        "logs": get_maintenance_logs(limit=20)
+    })
+
+
+@app.route("/admin/api/maintenance/activate", methods=["POST"])
+def admin_api_maintenance_activate():
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    data = request.get_json(silent=True) or request.form
+    reason = str(data.get("reason", "")).strip()
+    eta = str(data.get("eta", "")).strip()
+    state = set_maintenance_state(
+        enabled=True,
+        actor="admin_portal",
+        reason=reason,
+        eta=eta,
+        write_flag_file=False
+    )
+    return jsonify({
+        "success": True,
+        "message": "Maintenance mode activated. Public storefront is now paused while customer data and orders remain intact.",
+        "state": state
+    })
+
+
+@app.route("/admin/api/maintenance/restore", methods=["POST"])
+def admin_api_maintenance_restore():
+    if not session.get("alzor_admin_authenticated"):
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+    data = request.get_json(silent=True) or request.form
+    reason = str(data.get("reason", "Restored normal storefront operation")).strip()
+    state = set_maintenance_state(
+        enabled=False,
+        actor="admin_portal",
+        reason=reason,
+        eta="",
+        write_flag_file=False
+    )
+    if state.get("enabled") and state.get("source") == "env":
+        return jsonify({
+            "success": False,
+            "message": "Database and flag file were restored, but MAINTENANCE_MODE=true is still set in environment variables. Set MAINTENANCE_MODE=false in .env or Vercel to complete restoration.",
+            "state": state
+        }), 409
+    return jsonify({
+        "success": True,
+        "message": "Normal storefront operation restored.",
+        "state": state
+    })
 
 
 @app.route("/admin/order/<order_number>/status", methods=["POST"])
@@ -4698,8 +5015,10 @@ def sitemap_xml():
 @app.route("/ping")
 def healthz():
     """Keep-alive ping endpoint to prevent Render sleep and verify server health."""
+    maint = get_maintenance_state()
     return jsonify({
-        "status": "ok",
+        "status": "maintenance" if maint.get("enabled") else "ok",
+        "maintenance_mode": bool(maint.get("enabled")),
         "app": "alzor-couture",
         "mode": "live" if RAZORPAY_IS_LIVE else "test",
         "database": "postgresql" if USE_POSTGRES else "sqlite",

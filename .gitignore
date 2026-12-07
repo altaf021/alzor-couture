@@ -25,6 +25,10 @@ pending_payments.json
 # Logs
 *.log
 
+# Local maintenance runtime state (do not commit active flag)
+maintenance.flag
+maintenance.log
+
 # Editor and operating system files
 .vscode/
 .idea/

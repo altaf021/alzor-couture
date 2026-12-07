@@ -892,6 +892,16 @@
                 <span class="badge-test">⚠ TEST MODE ({{ razorpay_key_preview }})</span>
                 {% endif %}
 
+                {% if maintenance_state and maintenance_state.enabled %}
+                <button type="button" id="maintenanceToggleBtn" onclick="toggleMaintenanceMode(true)" style="background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.45); padding:7px 13px; border-radius:2px; font-size:11px; font-weight:700; cursor:pointer; letter-spacing:0.6px;">
+                    🛠 MAINTENANCE ACTIVE — RESTORE SITE
+                </button>
+                {% else %}
+                <button type="button" id="maintenanceToggleBtn" onclick="toggleMaintenanceMode(false)" style="background:rgba(255,255,255,0.05); color:#c9c1b4; border:1px solid var(--border); padding:7px 13px; border-radius:2px; font-size:11px; font-weight:600; cursor:pointer; letter-spacing:0.6px;">
+                    🛠 Maintenance: OFF
+                </button>
+                {% endif %}
+
                 <a href="{{ url_for('admin_logout') }}" class="btn-logout">Sign Out</a>
             </div>
         </header>
@@ -2748,6 +2758,44 @@
                 }
             } catch (err) {
                 alert("Network error updating stock.");
+            }
+        }
+
+        async function toggleMaintenanceMode(isCurrentlyEnabled) {
+            if (isCurrentlyEnabled) {
+                if (!confirm("Restore normal storefront operation now? Customers will be able to browse and shop immediately.")) {
+                    return;
+                }
+                try {
+                    const res = await fetch("/admin/api/maintenance/restore", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ reason: "Restored via Admin Portal" })
+                    });
+                    const data = await res.json();
+                    alert(data.message || "Storefront restored.");
+                    if (data.success) window.location.reload();
+                } catch (err) {
+                    alert("Network error restoring storefront.");
+                }
+            } else {
+                if (!confirm("Activate Maintenance Mode? Public visitors will see the maintenance page (HTTP 503), while /admin, existing orders, and Razorpay webhooks remain safe.")) {
+                    return;
+                }
+                const reason = prompt("Optional maintenance message for visitors (leave blank for default):", "") || "";
+                const eta = prompt("Optional estimated return time (e.g. '30 minutes' or 'Today at 6:00 PM IST', leave blank to omit):", "") || "";
+                try {
+                    const res = await fetch("/admin/api/maintenance/activate", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ reason: reason, eta: eta })
+                    });
+                    const data = await res.json();
+                    alert(data.message || "Maintenance mode activated.");
+                    if (data.success) window.location.reload();
+                } catch (err) {
+                    alert("Network error activating maintenance mode.");
+                }
             }
         }
 
