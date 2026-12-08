@@ -1559,6 +1559,9 @@ main,
 
 <canvas id="alzor-product-snow" aria-hidden="true"></canvas>
 
+
+<canvas id="alzor-product-snow" aria-hidden="true"></canvas>
+
 <script>
 (function () {
     const canvas = document.getElementById("alzor-product-snow");
@@ -1584,18 +1587,15 @@ main,
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = Math.min(
-            110,
-            Math.max(45, Math.floor(width / 12))
-        );
+        const count = Math.min(180, Math.max(90, Math.floor(width / 7)));
 
         flakes = Array.from({ length: count }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
-            radius: Math.random() * 2.2 + 0.7,
-            speed: Math.random() * 0.8 + 0.35,
-            drift: Math.random() * 0.6 - 0.3,
-            opacity: Math.random() * 0.55 + 0.25
+            radius: Math.random() * 2.8 + 1.2,
+            speed: Math.random() * 1.5 + 0.7,
+            drift: Math.random() * 0.8 - 0.4,
+            opacity: Math.random() * 0.35 + 0.65
         }));
     }
 
@@ -1604,17 +1604,10 @@ main,
 
         flakes.forEach(flake => {
             ctx.beginPath();
-            ctx.arc(
-                flake.x,
-                flake.y,
-                flake.radius,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle =
-                "rgba(255,255,255," + flake.opacity + ")";
-
+            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${flake.opacity})`;
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = "rgba(255,255,255,0.7)";
             ctx.fill();
 
             flake.y += flake.speed;
@@ -1629,6 +1622,7 @@ main,
             if (flake.x < -5) flake.x = width + 5;
         });
 
+        ctx.shadowBlur = 0;
         requestAnimationFrame(animate);
     }
 
