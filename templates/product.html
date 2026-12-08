@@ -633,6 +633,124 @@
             }
         }
 
+/* =========================================
+   ALZOR CHRISTMAS NIGHT — PRODUCT PAGE
+========================================= */
+
+html,
+body {
+    min-height: 100%;
+    background: #071b36 !important;
+}
+
+body {
+    color: #f7f8fc;
+    position: relative;
+}
+
+/* Keep the page content above the snowfall */
+.site-header,
+.alzor-search-overlay,
+main,
+.alzor-recommendations,
+.site-footer {
+    position: relative;
+    z-index: 2;
+}
+
+/* Midnight blue page background */
+.site-header,
+.product-page,
+.product-details,
+.alzor-recommendations,
+.site-footer {
+    background: transparent !important;
+}
+
+/* Navigation */
+.site-header {
+    background: rgba(5, 20, 43, 0.96) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.site-header .nav-link,
+.site-header .header-action,
+.site-header svg {
+    color: #ffffff !important;
+    stroke: #ffffff;
+}
+
+/* Product information */
+.product-details,
+.product-details h1,
+.product-details .product-category,
+.product-details .product-description,
+.product-details .product-info-block,
+.product-details .product-info-block h3,
+.product-details .product-info-block li,
+.product-details .product-note,
+.product-details .size-heading,
+.product-details .product-price-current {
+    color: #f5f7fc !important;
+}
+
+.product-details .product-price-original {
+    color: #aebbd0 !important;
+}
+
+/* Dividers */
+.product-divider {
+    border-color: rgba(255,255,255,0.2) !important;
+}
+
+/* Size selection */
+.product-details .size-option {
+    border-color: rgba(255,255,255,0.5);
+    color: #ffffff;
+    background: rgba(255,255,255,0.06);
+}
+
+.product-details .size-option.selected {
+    background: #ffffff;
+    color: #071b36;
+}
+
+/* Recommendations */
+.alzor-recommendations-heading h2,
+.alzor-recommendation-name,
+.alzor-recommendation-current {
+    color: #ffffff !important;
+}
+
+.alzor-recommendation-category {
+    color: #d4b47d !important;
+}
+
+/* Footer */
+.site-footer,
+.site-footer a,
+.site-footer p,
+.footer-bottom {
+    color: #e9edf5 !important;
+}
+
+/* Preserve clean product photography */
+.product-main-image,
+.product-main-image img,
+.product-thumbnails {
+    background: #ffffff;
+}
+
+/* Snow canvas */
+#alzor-product-snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
     </style>
 </head>
 
@@ -1437,6 +1555,87 @@
             }
         });
     })();
+</script>
+
+<canvas id="alzor-product-snow" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+    const canvas = document.getElementById("alzor-product-snow");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let flakes = [];
+
+    function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(
+            110,
+            Math.max(45, Math.floor(width / 12))
+        );
+
+        flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2.2 + 0.7,
+            speed: Math.random() * 0.8 + 0.35,
+            drift: Math.random() * 0.6 - 0.3,
+            opacity: Math.random() * 0.55 + 0.25
+        }));
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        flakes.forEach(flake => {
+            ctx.beginPath();
+            ctx.arc(
+                flake.x,
+                flake.y,
+                flake.radius,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle =
+                "rgba(255,255,255," + flake.opacity + ")";
+
+            ctx.fill();
+
+            flake.y += flake.speed;
+            flake.x += flake.drift;
+
+            if (flake.y > height + 5) {
+                flake.y = -5;
+                flake.x = Math.random() * width;
+            }
+
+            if (flake.x > width + 5) flake.x = -5;
+            if (flake.x < -5) flake.x = width + 5;
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    animate();
+})();
 </script>
 
 </body>
