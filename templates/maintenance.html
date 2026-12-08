@@ -123,9 +123,13 @@
         <div class="eyebrow">Atelier Maintenance</div>
         <h1>We Are Refining Your Experience</h1>
         <div class="divider"></div>
-        <p class="message">
-            {{ maintenance_message or "Alzor Couture is currently undergoing scheduled maintenance to serve you better. Existing orders and customer records remain completely safe, and we will return shortly." }}
-        </p>
+       
+<p class="message">
+    Alzor Couture is currently undergoing scheduled maintenance
+    to bring you an even better shopping experience.
+    Existing orders remain safe. We'll be back shortly.
+</p>
+
         {% if maintenance_eta %}
         <div class="eta-box">
             Estimated Return: <strong>{{ maintenance_eta }}</strong>
