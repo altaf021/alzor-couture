@@ -45,7 +45,7 @@
 
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}?v=38"
+        href="{{ url_for('static', filename='css/style.css') }}?v=39"
     >
 
     <link
@@ -1226,9 +1226,9 @@
                     alt="{{ product.name }}"
                 >
 
-                <span class="new-label">
-                    NEW
-                </span>
+                {% if product.category|upper in ['DRESS', 'CO-ORD SET'] %}
+                <span class="new-label">NEW</span>
+                {% endif %}
 
             </div>
 
