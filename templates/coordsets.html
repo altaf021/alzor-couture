@@ -26,7 +26,7 @@
 
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}?v=38"
+        href="{{ url_for('static', filename='css/style.css') }}?v=39"
     >
 
     <link
@@ -998,14 +998,7 @@
                             loading="lazy"
                         >
 
-                        {% if product.slug == 'pastel-edge-set'
-                              or product.slug == 'shadow-blossom-ensemble' %}
-
-                        <span class="new-label">
-                            NEW
-                        </span>
-
-                        {% endif %}
+                        <span class="new-label">NEW</span>
 
                     </div>
 
