@@ -191,8 +191,8 @@ PRODUCTS =  [
         "name": "Scarlet MUSE Set (Black)",
         "slug": "scarlet-muse-set-black",
         "category": "CO-ORD SET",
-        "price": 7499,
-        "original_price": 8999,
+        "price": 8499,
+        "original_price": 9999,
         "images": [
             "SMB.png",
             "SMB-1.png",
@@ -216,8 +216,8 @@ PRODUCTS =  [
         "name": "Monochrome Fleur Set",
         "slug": "monochrome-fleur-set",
         "category": "CO-ORD SET",
-        "price": 4999,
-        "original_price": 6399,
+        "price": 5659,
+        "original_price": 6649,
         "images": [
             "MFS.jpg",
             "MFS-2.jpg",
@@ -241,8 +241,8 @@ PRODUCTS =  [
         "name": "Scarlet Cipher Set",
         "slug": "scarlet-cipher-set",
         "category": "CO-ORD SET",
-        "price": 5999,
-        "original_price": 7199,
+        "price": 6789,
+        "original_price": 7999,
         "images": [
             "SCS.png",
             "SCS-2.png",
@@ -267,8 +267,8 @@ PRODUCTS =  [
         "name": "Alzor Golden Veil Set",
         "slug": "alzor-golden-veil-set",
         "category": "CO-ORD SET",
-        "price": 6599,
-        "original_price": 9299,
+        "price": 7460,
+        "original_price": 8779,
         "images": [
             "AGVS.png",
             "AGVS-2.png",
@@ -292,8 +292,8 @@ PRODUCTS =  [
         "name": "Alzor Eclipse Ensemble",
         "slug": "alzor-eclipse-ensemble",
         "category": "CO-ORD SET",
-        "price": 7599,
-        "original_price": 10699,
+        "price": 8590,
+        "original_price": 10199,
         "images": [
             "AEE-1.png",
             "AEE-2.png",
@@ -318,8 +318,8 @@ PRODUCTS =  [
         "name": "Pastel Edge Set",
         "slug": "pastel-edge-set",
         "category": "CO-ORD SET",
-        "price": 6499,
-        "original_price": 7799,
+        "price": 7349,
+        "original_price": 8649,
         "images": [
             "white.jpg",
             "white-2.jpeg",
@@ -342,8 +342,8 @@ PRODUCTS =  [
         "name": "Shadow Blossom Ensemble",
         "slug": "shadow-blossom-ensemble",
         "category": "CO-ORD SET",
-        "price": 7999,
-        "original_price": 9599,
+        "price": 9049,
+        "original_price": 10639,
         "images": [
             "SBE.png",
             "SBE-2.png",
@@ -367,7 +367,8 @@ PRODUCTS =  [
         "name": "Denim Signature",
         "slug": "denim-signature",
         "category": "CO-ORD SET",
-        "price": 7199,
+        "price": 9069,
+        "original_price": 11300,        
         "images": [
             "dw 1.jpeg",
             "dw 2.jpeg",
@@ -391,7 +392,8 @@ PRODUCTS =  [
         "name": "Red Muse Co Ord Set",
         "slug": "red-muse-co-ord-set",
         "category": "CO-ORD SET",
-        "price": 6999,
+        "price": 7919,
+        "original_price": 9339,            
         "images": [
             "rw 1.jpeg",
             "rw 2.jpeg",
@@ -415,7 +417,8 @@ PRODUCTS =  [
         "name": "Maroon Élan Co-ord Set",
         "slug": "maroon-elan-co-ord-set",
         "category": "CO-ORD SET",
-        "price": 6799,
+        "price": 9799,
+        "original_price": 11439,            
         "images": [
             "maroon 1.jpeg",
             "maroon 2.jpeg",
@@ -437,8 +440,8 @@ PRODUCTS =  [
         "name": "Denim Élan Co-ord Set",
         "slug": "denim-elan-co-ord-set",
         "category": "CO-ORD SET",
-        "price": 6999,
-        "original_price": 8739,
+        "price": 8499,
+        "original_price": 9979,
         "images": [
             "denim elan 1.jpeg",
             "denim elan 2.jpeg",
@@ -461,8 +464,8 @@ PRODUCTS =  [
         "name": "Denim Élan Fringe Short Set",
         "slug": "denim-elan-fringe-short-set",
         "category": "CO-ORD SET",
-        "price": 6599,
-        "original_price": 8229,
+        "price": 7919,
+        "original_price": 9300,
         "images": [
             "denim elan 1 s.jpeg",
             "denim elan 2 s.jpeg",
@@ -481,7 +484,8 @@ PRODUCTS =  [
         "name": "Scarlet Muse Set",
         "slug": "scarlet-muse-set",
         "category": "CO-ORD SET",
-        "price": 4599,
+        "price": 7349,
+        "original_price": 8649,
         "images": [
             "sm1.jpeg",
             "sm2.jpeg",
@@ -504,8 +508,8 @@ PRODUCTS =  [
         "name": "Midnight Muse Set",
         "slug": "midnight-muse-set",
         "category": "CO-ORD SET",
-        "price": 5599,
-                "original_price": 7099,
+        "price": 7920,
+        "original_price": 9300,
         "images": [
             "MS-1.jpeg",
             "MS-2.jpeg",
@@ -528,8 +532,8 @@ PRODUCTS =  [
         "name": "Crimson Muse Set",
         "slug": "crimson-muse-set",
         "category": "CO-ORD SET",
-        "price": 4999,
-                            "original_price": 7099,
+        "price": 7299,
+        "original_price": 8600,
         "images": [
             "cm-1.jpeg",
             "cm-2.jpeg",
@@ -551,7 +555,8 @@ PRODUCTS =  [
         "name": "Denim Éclat Lace Set",
         "slug": "denim-eclat-lace-set",
         "category": "CO-ORD SET",
-        "price": 8999,
+        "price": 9049,
+        "original_price": 10649,            
         "images": [
             "dt-1.jpeg",
             "dt-2.jpeg",
@@ -574,7 +579,8 @@ PRODUCTS =  [
         "name": "Teal Green Lelan Cape Co-ord Set",
         "slug": "teal-green-lelan-cape-coord-set",
         "category": "CO-ORD SET",
-        "price": 8399,
+        "price": 9699,
+        "original_price": 11399,            
         "images": [
             "teal-cape-1.jpeg",
             "teal-cape-2.jpeg",
@@ -598,8 +604,8 @@ PRODUCTS =  [
     "name": "Emerald Éclat Co-ord Set",
     "slug": "emerald-eclat-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 9099,
-    "original_price": 6499,
+    "price": 7399,
+    "original_price": 8649,
 
     "images": [
         "1000195263.jpg.jpeg",
@@ -635,8 +641,8 @@ PRODUCTS =  [
     "name": "Ivory Allure Set",
     "slug": "ivory-allure-set",
     "category": "CO-ORD SET",
-    "price": 9099,
-    "original_price": 6499,
+    "price": 7689,
+    "original_price": 9099,
 
     "images": [
         "1000195309.jpg.jpeg",
@@ -671,8 +677,8 @@ PRODUCTS =  [
     "name": "Ivory Royale Co-ord Set",
     "slug": "ivory-royale-co-ord-set",
     "category": "CO-ORD SET",
-    "price": 8499,
-      "original_price": 11899,
+    "price": 9799,
+      "original_price": 11439,
 
     "images": [
         "1000195297.jpg.jpeg",
@@ -713,8 +719,8 @@ PRODUCTS =  [
         "name": "Cocoa Royale Dress",
         "slug": "cocoa-royale-dress",
         "category": "CO-ORD SET",
-        "price": 7999,
-        "original_price": 9499,
+        "price": 10699,
+        "original_price": 9049,
         "images": [
             "IMG-20261117-WA0002.jpg.jpeg",
             "IMG-20261117-WA0015.jpg.jpeg",
@@ -750,8 +756,8 @@ DRESSES = [
     "name": "Verdant Muse Dress",
     "slug": "verdant-muse-dress",
     "category": "DRESS",
-    "price": 8999,
-    "original_price": 12599,
+    "price": 10199,
+    "original_price": 11999,
 
     "images": [
         "1000195301.jpg.jpeg",
@@ -789,8 +795,8 @@ DRESSES = [
         "name": "Teal Fairy Dress",
         "slug": "teal-fairy-dress",
         "category": "DRESS",
-        "price": 5999,
-        "original_price": 7199,
+        "price": 10199,
+        "original_price": 8599,
         "images": [
             "gd1.jpeg",
             "gd2.jpeg",
@@ -815,7 +821,8 @@ DRESSES = [
         "name": "Scarlet Petal Dress",
         "slug": "scarlet-petal-dress",
         "category": "DRESS",
-        "price": 9999,
+        "price": 11399,
+        "original_price": 13299,            
         "images": [
             "rb 1.jpeg",
             "rb 2.jpeg",
@@ -835,8 +842,8 @@ DRESSES = [
         "name": "Ivory Blossom Dress",
         "slug": "ivory-blossom-Dress",
         "category": "DRESS",
-        "price": 16299,
-                    "original_price": 20299,
+        "price": 18099,
+                    "original_price": 21299,
         "images": [
             "IBG-1.jpeg",
             "IBG-2.jpeg",
@@ -857,8 +864,8 @@ DRESSES = [
         "name": "Classic Dottie",
         "slug": "classic-dottie",
         "category": "DRESS",
-        "price": 5999,
-            "original_price": 8499,
+        "price": 6789,
+            "original_price": 7979,
         "images": [
             "CD-1.jpeg",
             "CD-2.jpeg",
@@ -878,8 +885,8 @@ DRESSES = [
         "name": "Alzor Lime Élan",
         "slug": "alzor-lime-elan",
         "category": "DRESS",
-        "price": 6999,
-            "original_price": 9799,
+        "price": 8139,
+            "original_price": 9549,
         "images": [
             "GR-2.jpeg",
             "GR-4.jpeg",
@@ -905,8 +912,8 @@ DRESSES = [
         "name": "Blush Étoile Dress",
         "slug": "blush-etoile-dress",
         "category": "DRESS",
-        "price": 6599,
-        "original_price": 7799,
+        "price": 7799,
+        "original_price": 9179,
         "images": [
             "IMG-20261117-WA0000.jpg.jpeg",
             "IMG-20261117-WA0016.jpg.jpeg",
@@ -927,8 +934,8 @@ DRESSES = [
         "name": "Lunar Élan Dress",
         "slug": "lunar-elan-dress",
         "category": "DRESS",
-        "price": 6799,
-        "original_price": 8199,
+        "price": 6219,
+        "original_price": 7319,
         "images": [
             "grey-1.jpeg",
             "grey-2.jpeg",
