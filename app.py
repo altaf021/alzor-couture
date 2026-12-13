@@ -2204,7 +2204,7 @@ def build_order_confirmation_email_html(order):
                 <a href="{track_url}" style="display:inline-block;padding:12px 24px;background:#f5f2eb;color:#181818;border:1px solid #d4cdbe;text-decoration:none;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;">TRACK ORDER</a>
             </div>
             <div style="border-top:1px solid #ece7df;padding-top:18px;text-align:center;font-size:11px;color:#888;line-height:1.6;">
-                Need assistance? Connect with our atelier concierge via WhatsApp at <strong>+91 8527144345</strong> or email us at <strong>contact@alzorcouture.in</strong>.<br>
+                Need assistance? Connect with our atelier concierge via WhatsApp at <strong>+91 9289340933</strong> or email us at <strong>contact@alzorcouture.in</strong>.<br>
                 &copy; 2026 ALZOR COUTURE &bull; alzorcouture.in
             </div>
         </div>
@@ -3981,7 +3981,7 @@ def api_order_cancel():
     if current_status not in cancellable_statuses:
         return jsonify({
             "success": False,
-            "message": f"This order is currently '{current_status}' and cannot be automatically cancelled online. Please contact our concierge via WhatsApp at +91 8527144345."
+            "message": f"This order is currently '{current_status}' and cannot be automatically cancelled online. Please contact our concierge via WhatsApp at +91 9289340933."
         }), 400
 
     updated = update_order_status(order_number, "Cancelled", note=f"Customer cancellation request: {reason}", admin_name="Client Concierge")
@@ -4747,7 +4747,7 @@ def shipping_policy():
         <p>All garments are enclosed in archival garment bags with bespoke gold-stamped luxury packaging designed to protect delicate embroidery and fine textiles from humidity and transit creases.</p>
         <div class="policy-highlight-card">
             <h4>Important Notice upon Delivery</h4>
-            <p>Please inspect the outer tamper-evident packaging before accepting delivery. If the seal appears compromised or damaged, please decline the parcel and notify us immediately via WhatsApp at +91 8527144345.</p>
+            <p>Please inspect the outer tamper-evident packaging before accepting delivery. If the seal appears compromised or damaged, please decline the parcel and notify us immediately via WhatsApp at +91 9289340933.</p>
         </div>
     </div>
     """
@@ -4787,7 +4787,7 @@ def returns_exchange():
 
     <div class="policy-section">
         <h2>Damaged or Defective Deliveries</h2>
-        <p>Every piece undergoes dual quality audits prior to dispatch. In the rare event an item reaches you with transit damage or a manufacturing flaw, please notify us within <strong>48 hours of delivery</strong> with unboxing photographs or video at <a href="mailto:contact@alzorcouture.in" style="color:#ad8a51;font-weight:600;">contact@alzorcouture.in</a> or via WhatsApp at <strong>+91 8527144345</strong>.</p>
+        <p>Every piece undergoes dual quality audits prior to dispatch. In the rare event an item reaches you with transit damage or a manufacturing flaw, please notify us within <strong>48 hours of delivery</strong> with unboxing photographs or video at <a href="mailto:contact@alzorcouture.in" style="color:#ad8a51;font-weight:600;">contact@alzorcouture.in</a> or via WhatsApp at <strong>+91 9289340933</strong>.</p>
     </div>
 
     <div class="policy-section">
@@ -4907,9 +4907,9 @@ def contact():
     <div class="policy-section">
         <h2>Connect Directly</h2>
         <div class="policy-contact-cta">
-            <a href="https://wa.me/918527144345?text=Hi%20Alzor%20Couture%2C%20I%20would%20like%20assistance%20with%20your%20collection." target="_blank" rel="noopener noreferrer" class="policy-whatsapp-btn">
+            <a href="https://wa.me/919289340933?text=Hi%20Alzor%20Couture%2C%20I%20would%20like%20assistance%20with%20your%20collection." target="_blank" rel="noopener noreferrer" class="policy-whatsapp-btn">
                 <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor"><path d="M16 3.5A12.4 12.4 0 0 0 5.2 21.9L3.8 27.8l6.1-1.6A12.4 12.4 0 1 0 16 3.5Zm0 2.4A10 10 0 0 1 24.1 22a9.9 9.9 0 0 1-8.1 4.1c-1.7 0-3.3-.4-4.7-1.2l-.5-.3-3.4.9.9-3.3-.3-.5A10 10 0 0 1 16 5.9Zm-4 4.1c-.3 0-.7.1-.9.4-.3.4-1.1 1.1-1.1 2.7 0 1.6 1.1 3.1 1.2 3.3.1.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.8.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.5.2-1.6-.1-.1-.4-.2-.9-.4l-1.9-.9c-.4-.2-.7-.1-1 .2l-.7.9c-.2.2-.4.2-.8.1-.4-.2-1.5-.6-2.8-1.8-1-.9-1.7-2-1.9-2.4-.2-.4 0-.6.2-.8l.5-.6c.2-.2.2-.4.4-.7.1-.2.1-.5 0-.7l-.9-2.1c-.2-.5-.5-.8-.8-.8Z"/></svg>
-                CHAT ON WHATSAPP: 8527144345
+                CHAT ON WHATSAPP: 9289340933
             </a>
             <a href="mailto:contact@alzorcouture.in" class="policy-email-btn">
                 EMAIL: CONTACT@ALZORCOUTURE.IN
