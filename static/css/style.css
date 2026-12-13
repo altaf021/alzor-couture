@@ -591,7 +591,7 @@ button {
 
 .product-card-image::before,
 .arrival-image::before {
-    content: "15% OFF";
+    content: "40% OFF";
 
     position: absolute;
     top: 18px;
