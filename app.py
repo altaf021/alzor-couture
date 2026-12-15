@@ -192,7 +192,7 @@ PRODUCTS =  [
         "slug": "scarlet-muse-set-black",
         "category": "CO-ORD SET",
         "price": 6,782,
-        "original_price": 11,303,
+        "original_price": 10,303,
         "images": [
             "SMB.png",
             "SMB-1.png",
