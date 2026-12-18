@@ -586,12 +586,12 @@ button {
 }
 
 /* =========================================================
-   AESTHETIC 20% OFF STICKER — ALL PRODUCT CARDS
+   AESTHETIC 30% OFF STICKER — ALL PRODUCT CARDS
 ========================================================= */
 
 .product-card-image::before,
 .arrival-image::before {
-    content: "40% OFF";
+    content: "30% OFF";
 
     position: absolute;
     top: 18px;
