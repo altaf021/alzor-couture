@@ -3205,3 +3205,62 @@ body {
         transition: none !important;
     }
 }
+
+/* =========================================
+   ALZOR PRODUCT PAGE — PREMIUM BUTTONS
+========================================= */
+
+.product-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-top: 28px !important;
+}
+
+.add-bag-button,
+.buy-now-button {
+    width: 100% !important;
+    min-height: 56px !important;
+    height: 56px !important;
+    border-radius: 2px !important;
+    font-family: inherit !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    letter-spacing: 2.5px !important;
+    cursor: pointer !important;
+    transition: all .25s ease !important;
+}
+
+.add-bag-button {
+    background: #ad8a51 !important;
+    border: 1px solid #ad8a51 !important;
+    color: #071a32 !important;
+}
+
+.add-bag-button::after {
+    content: " →";
+    margin-left: 12px;
+}
+
+.add-bag-button:hover {
+    background: #c5a36c !important;
+    border-color: #c5a36c !important;
+    transform: translateY(-2px);
+}
+
+.buy-now-button {
+    background: transparent !important;
+    border: 1px solid #ad8a51 !important;
+    color: #f4f1e9 !important;
+}
+
+.buy-now-button:hover {
+    background: #ad8a51 !important;
+    color: #071a32 !important;
+}
+
+.add-bag-button:focus-visible,
+.buy-now-button:focus-visible {
+    outline: 2px solid #f4f1e9 !important;
+    outline-offset: 4px !important;
+}
