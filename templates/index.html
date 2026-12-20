@@ -45,7 +45,7 @@
 
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}?v=39"
+        href="{{ url_for('static', filename='css/style.css') }}?v=40"
     >
 
     <link
@@ -1020,10 +1020,35 @@
                 </span>
             </a>
 
+            <!-- MOBILE MENU BUTTON -->
+            <button
+                type="button"
+                class="mobile-menu-button"
+                id="alzorMobileMenuButton"
+                aria-label="Open navigation menu"
+                aria-controls="alzorMobileMenu"
+                aria-expanded="false"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
         </div>
 
     </div>
 </header>
+
+<nav class="mobile-menu" id="alzorMobileMenu" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="mobile-menu-inner">
+        <a href="{{ url_for('home') }}">HOME</a>
+        <a href="{{ url_for('new_arrivals') }}">NEW ARRIVALS</a>
+        <a href="{{ url_for('dresses') }}">DRESSES</a>
+        <a href="{{ url_for('co_ord_sets') }}">CO-ORD SETS</a>
+        <a href="{{ url_for('wishlist') }}">WISHLIST</a>
+        <a href="{{ url_for('cart') }}">SHOPPING BAG</a>
+    </div>
+</nav>
 
 
 <!-- =====================================================
@@ -1568,6 +1593,42 @@
 <script
     src="{{ url_for('static', filename='js/search.js') }}?v=1"
 ></script>
+
+
+<script>
+(function () {
+    const button = document.getElementById("alzorMobileMenuButton");
+    const menu = document.getElementById("alzorMobileMenu");
+    if (!button || !menu) return;
+
+    function setMenuOpen(open) {
+        button.classList.toggle("open", open);
+        menu.classList.toggle("open", open);
+        button.setAttribute("aria-expanded", String(open));
+        button.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menu.setAttribute("aria-hidden", String(!open));
+        document.body.classList.toggle("alzor-menu-open", open);
+    }
+
+    button.addEventListener("click", function () {
+        setMenuOpen(button.getAttribute("aria-expanded") !== "true");
+    });
+
+    menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            setMenuOpen(false);
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") setMenuOpen(false);
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth > 768) setMenuOpen(false);
+    }, { passive: true });
+})();
+</script>
 
 
 <script>
